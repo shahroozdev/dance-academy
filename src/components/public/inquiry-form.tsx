@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
-  INQUIRY_INTERESTS,
   INQUIRY_LOCATIONS,
+  INQUIRY_TOPICS,
   websiteInquirySchema,
   type WebsiteInquiryInput,
 } from "@/actions/inquiries.schema";
@@ -14,11 +14,7 @@ import { FormSentNotice, PUBLIC_FIELD_CLASS, PUBLIC_SUBMIT_CLASS, SpamTrapField 
 import { useMutate } from "@/hooks/useMutate";
 import { SITE_EMAIL } from "@/lib/public-site";
 
-const INTEREST_OPTIONS = INQUIRY_INTERESTS.map((value) => ({ label: value, value }));
 const LOCATION_OPTIONS = INQUIRY_LOCATIONS.map((value) => ({ label: value, value }));
-
-const isInterest = (value: string | undefined): value is (typeof INQUIRY_INTERESTS)[number] =>
-  INQUIRY_INTERESTS.some((interest) => interest === value);
 
 const buildDefaults = (interest: string | undefined) => ({
   name: "",
@@ -26,22 +22,30 @@ const buildDefaults = (interest: string | undefined) => ({
   phone: "",
   studentName: "",
   studentAge: "",
-  interestedIn: isInterest(interest) ? interest : undefined,
+  interestedIn: interest,
   preferredLocation: "" as const,
   message: "",
   company: "",
 });
 
 type InquiryFormProps = {
+  /** The dance styles shown on the website, offered first under "Interested In". */
+  styleNames: string[];
   /** Pre-selects "Interested In", e.g. when arriving from a "Become a Sponsor" button. */
   defaultInterest?: string;
   /** The address offered if the message cannot be sent; the site's current contact email. */
   contactEmail?: string;
 };
 
-export function InquiryForm({ defaultInterest, contactEmail = SITE_EMAIL }: InquiryFormProps) {
+export function InquiryForm({ styleNames, defaultInterest, contactEmail = SITE_EMAIL }: InquiryFormProps) {
+  const interestOptions = useMemo(
+    () => [...styleNames, ...INQUIRY_TOPICS].map((value) => ({ label: value, value })),
+    [styleNames],
+  );
   // Built once: FORM resyncs whenever this object changes identity, which would wipe typing.
-  const [defaultValues] = useState(() => buildDefaults(defaultInterest));
+  const [defaultValues] = useState(() =>
+    buildDefaults(interestOptions.some((option) => option.value === defaultInterest) ? defaultInterest : undefined),
+  );
   const [submitted, setSubmitted] = useState(false);
   const [failed, setFailed] = useState(false);
   const { mutate: submitInquiry, isLoading } = useMutate("submitWebsiteInquiry");
@@ -70,7 +74,7 @@ export function InquiryForm({ defaultInterest, contactEmail = SITE_EMAIL }: Inqu
         <FormFeilds name="name" label="Name" required className={PUBLIC_FIELD_CLASS} />
         <FormFeilds name="email" label="Email" type="email" required className={PUBLIC_FIELD_CLASS} />
         <FormFeilds name="phone" label="Phone" type="tel" className={PUBLIC_FIELD_CLASS} />
-        <FormFeilds name="interestedIn" label="Interested In" type="select" options={INTEREST_OPTIONS} placeholder="Choose one" required className={PUBLIC_FIELD_CLASS} />
+        <FormFeilds name="interestedIn" label="Interested In" type="select" options={interestOptions} placeholder="Choose one" required className={PUBLIC_FIELD_CLASS} />
         <FormFeilds name="studentName" label="Student Name (if applicable)" className={PUBLIC_FIELD_CLASS} />
         <div className="grid grid-cols-2 gap-3">
           <FormFeilds name="studentAge" label="Student Age" className={PUBLIC_FIELD_CLASS} />

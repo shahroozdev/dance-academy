@@ -7,12 +7,14 @@ import { headers } from "next/headers";
 import { sendAdminOperationalAlert } from "@/actions/email";
 import {
   GENERAL_APPLICATION,
+  INQUIRY_TOPICS,
   JOB_APPLICATION_TOPIC,
   MAX_RESUME_BYTES,
   jobApplicationSchema,
   websiteInquirySchema,
   type WebsiteInquiryInput,
 } from "@/actions/inquiries.schema";
+import { getPublicDanceStyles } from "@/actions/public-content";
 import type { Prisma } from "@/generated/prisma/client";
 import { deletePrivateDocument, uploadPrivateDocument } from "@/lib/cloudinary";
 import { db } from "@/lib/db";
@@ -88,10 +90,18 @@ async function finishDelivery(saved: SaveResult, emailed: boolean) {
   return { sent: true };
 }
 
+/** The contact form's topic must be one it offers: a dance style on the website or a fixed topic. */
+async function assertOfferedInterest(interest: string) {
+  const styles = await getPublicDanceStyles();
+  const offered: readonly string[] = [...styles.map((style) => style.name), ...INQUIRY_TOPICS];
+  if (!offered.includes(interest)) throw new Error("Please choose what you are interested in.");
+}
+
 // Public (no session): the website contact form.
 export async function submitWebsiteInquiry(data: WebsiteInquiryInput) {
   const inquiry = websiteInquirySchema.parse(data);
   if (inquiry.company) return { sent: true };
+  await assertOfferedInterest(inquiry.interestedIn);
 
   const senderKey = await getSenderKey();
   if (await isOverHourlyLimit(senderKey)) throw new Error(TOO_MANY);

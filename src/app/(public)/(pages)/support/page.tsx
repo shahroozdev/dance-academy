@@ -1,10 +1,12 @@
-import { getPublicHeroThemes } from "@/actions/public-content";
+import { getPublicHeroThemes, getPublicPageContent } from "@/actions/public-content";
 import { CtaLink } from "@/components/public/cta-link";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { PageSection } from "@/components/public/page-section";
+import { Paragraphs } from "@/components/public/paragraphs";
 import { SectionHeading } from "@/components/public/section-heading";
-import { SUPPORT_INTRO, inquiryHref } from "@/lib/public-site";
+import { pageHeroProps, toHeadingParts } from "@/lib/page-content";
+import { inquiryHref } from "@/lib/public-site";
 import { breadcrumbJsonLd, jsonLdGraph, pageMetadata } from "@/lib/seo";
 
 import type { Metadata } from "next";
@@ -17,37 +19,25 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function SupportPage() {
-  const heroThemes = await getPublicHeroThemes();
+  const [heroThemes, pageContent] = await Promise.all([getPublicHeroThemes(), getPublicPageContent("support")]);
   return (
     <>
       <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "Support", path: "/support" }]))} />
-      <PageHero
-        theme={heroThemes.support}
-        eyebrow="Support Malhaar"
-        heading={[
-          { text: "Help keep the" },
-          { text: "Arts thriving" },
-        ]}
-        lead={SUPPORT_INTRO[0]}
-      />
+      <PageHero theme={heroThemes.support} {...pageHeroProps(pageContent.hero)} />
 
       <PageSection>
         <div className="flex flex-col items-center gap-10">
-          <p className="max-w-3xl text-center font-public text-base leading-relaxed text-muted-foreground lg:text-lg">
-            {SUPPORT_INTRO[1]}
-          </p>
+          <div className="flex max-w-3xl flex-col gap-4 text-center">
+            <Paragraphs text={pageContent.body.text} className="font-public text-base leading-relaxed text-muted-foreground lg:text-lg" />
+          </div>
           <CtaLink href={inquiryHref("Sponsorship")}>Contact Malhaar</CtaLink>
         </div>
       </PageSection>
 
       <PageSection tone="tint">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-          <SectionHeading
-            parts={[
-              { text: "Get" },
-              { text: "Involved" },
-            ]}
-          />
+          <SectionHeading parts={toHeadingParts(pageContent.involved.heading)} />
+          <Paragraphs text={pageContent.involved.text} className="font-public text-base leading-relaxed text-muted-foreground lg:text-lg" />
           <CtaLink href={inquiryHref("Sponsorship")}>Contact Malhaar</CtaLink>
         </div>
       </PageSection>

@@ -4,10 +4,9 @@ import {
   INSTRUCTORS,
   SITE_LOCATIONS,
   SITE_NAME,
-  TRAINING_PROGRAMS,
 } from "@/lib/public-site";
 import { absoluteUrl } from "@/lib/site-url";
-import type { PublicFestival, PublicProfile, PublicSiteSettings } from "@/types/content";
+import type { PublicDanceStyle, PublicFestival, PublicProfile, PublicSiteSettings } from "@/types/content";
 
 import type { Metadata } from "next";
 
@@ -147,17 +146,17 @@ export function instructorsJsonLd(profiles: readonly PublicProfile[]): JsonLd[] 
   }));
 }
 
-export function trainingJsonLd(): JsonLd {
+export function trainingJsonLd(styles: readonly PublicDanceStyle[]): JsonLd {
   return {
     "@type": "ItemList",
     name: "Dance training at Malhaar Dance Company",
-    itemListElement: TRAINING_PROGRAMS.map((program, index) => ({
+    itemListElement: styles.map((style, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
         "@type": "Course",
-        name: `${program.name} dance training`,
-        description: program.description,
+        name: `${style.name} dance training`,
+        description: style.description,
         provider: organizationRef,
       },
     })),

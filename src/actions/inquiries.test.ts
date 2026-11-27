@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   findJob: vi.fn(),
   uploadPrivateDocument: vi.fn(),
   deletePrivateDocument: vi.fn(),
+  getPublicDanceStyles: vi.fn(),
 }));
 
 vi.mock("@/actions/email", () => ({ sendAdminOperationalAlert: mocks.sendAdminOperationalAlert }));
@@ -19,6 +20,7 @@ vi.mock("@/lib/cloudinary", () => ({
   uploadPrivateDocument: mocks.uploadPrivateDocument,
   deletePrivateDocument: mocks.deletePrivateDocument,
 }));
+vi.mock("@/actions/public-content", () => ({ getPublicDanceStyles: mocks.getPublicDanceStyles }));
 vi.mock("next/headers", () => ({
   headers: async () => ({ get: (name: string) => (name === "x-forwarded-for" ? mocks.forwardedFor() : null) }),
 }));
@@ -31,7 +33,7 @@ const inquiry = {
   phone: "",
   studentName: "Nia",
   studentAge: "9",
-  interestedIn: "Bharatanatyam" as const,
+  interestedIn: "Bharatanatyam",
   preferredLocation: "Elgin" as const,
   message: "Is there a beginner class?",
   company: "",
@@ -47,6 +49,7 @@ beforeEach(() => {
   mocks.count.mockResolvedValue(0);
   mocks.create.mockResolvedValue({ id: "inq-1" });
   mocks.update.mockResolvedValue({});
+  mocks.getPublicDanceStyles.mockResolvedValue([{ name: "Bharatanatyam" }, { name: "Kathak" }]);
 });
 
 describe("website inquiry", () => {
@@ -63,6 +66,13 @@ describe("website inquiry", () => {
       message: "Is there a beginner class?",
     });
     expect(data).not.toHaveProperty("status");
+  });
+
+  it("accepts the website's current dance styles and the fixed topics, and nothing else", async () => {
+    await expect(submitWebsiteInquiry({ ...inquiry, interestedIn: "Kathak" })).resolves.toEqual({ sent: true });
+    await expect(submitWebsiteInquiry({ ...inquiry, interestedIn: "Sponsorship" })).resolves.toEqual({ sent: true });
+    await expect(submitWebsiteInquiry({ ...inquiry, interestedIn: "Hip-Hop" })).rejects.toThrow("Please choose");
+    expect(mocks.create).toHaveBeenCalledTimes(2);
   });
 
   it("emails the studio with the visitor's details and skips fields left blank", async () => {

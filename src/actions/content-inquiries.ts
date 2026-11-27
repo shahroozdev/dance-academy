@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { requireContentOwner, requireContentUser } from "@/actions/content-access";
 import { recordContentAudit } from "@/actions/content-service";
-import { GENERAL_APPLICATION, INQUIRY_INTERESTS, JOB_APPLICATION_TOPIC } from "@/actions/inquiries.schema";
+import { GENERAL_APPLICATION, JOB_APPLICATION_TOPIC } from "@/actions/inquiries.schema";
 import { idSchema } from "@/actions/validation.schema";
 import type { Prisma } from "@/generated/prisma/client";
 import { deletePrivateDocument, privateDocumentUrl } from "@/lib/cloudinary";
@@ -43,7 +43,7 @@ const listQuerySchema = z
     status: z.enum([...INQUIRY_STATUSES, "OPEN"]).optional(),
     // Contact-form messages and job applications share the table but are listed separately.
     kind: z.enum(["inquiries", "applications"]).optional(),
-    interest: z.enum(INQUIRY_INTERESTS).optional(),
+    interest: z.string().trim().max(100).optional(),
     // An opening's id, or GENERAL_APPLICATION for applications not tied to one.
     position: z.string().max(100).optional(),
     search: z.string().trim().max(200).optional(),
@@ -92,6 +92,21 @@ export async function getContentInquiries(params?: InquiryListQuery) {
     db.inquiry.count({ where }),
   ]);
   return { data, total, pages: Math.ceil(total / pageSize) };
+}
+
+/**
+ * Every topic contact-form messages have been sent under, for the inbox's topic filter. Taken from
+ * the messages themselves, so topics of dance styles since renamed or removed stay findable.
+ */
+export async function getContentInquiryTopics() {
+  await requireContentUser();
+  const topics = await db.inquiry.findMany({
+    where: { interestedIn: { not: JOB_APPLICATION_TOPIC } },
+    distinct: ["interestedIn"],
+    select: { interestedIn: true },
+    orderBy: { interestedIn: "asc" },
+  });
+  return topics.map((topic) => topic.interestedIn);
 }
 
 /** What the bell in the portal's header shows: how many inquiries are new, and the latest few. */

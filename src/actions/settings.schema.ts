@@ -28,6 +28,10 @@ export const registrationPolicySettingsSchema = z.object({
 
 export type RegistrationPolicySettingsInput = z.infer<typeof registrationPolicySettingsSchema>;
 
+/** How the public registration form shows the class guide. Saved on its own: it is not a new policy version. */
+export const registrationPolicyDisplaySchema = z.object({ registrationPolicyDisplay: z.enum(["FULL", "COLLAPSED", "HIDDEN"]) });
+export type RegistrationPolicyDisplayInput = z.infer<typeof registrationPolicyDisplaySchema>;
+
 // Percentages are entered as a fraction (e.g. 0.05 = 5%).
 export const discountSettingsSchema = z.object({
   multiClassDiscountPct: z.coerce.number().min(0, "Must be 0 or greater").max(1, "Must be 1 or less (e.g. 0.05 for 5%)"),

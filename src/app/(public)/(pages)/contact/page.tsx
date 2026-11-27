@@ -1,8 +1,9 @@
-import { getPublicHeroThemes, getPublicSiteSettings } from "@/actions/public-content";
+import { getPublicDanceStyles, getPublicHeroThemes, getPublicPageContent, getPublicSiteSettings } from "@/actions/public-content";
 import { InquiryForm } from "@/components/public/inquiry-form";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { PageSection } from "@/components/public/page-section";
+import { pageHeroProps } from "@/lib/page-content";
 import { SITE_LOCATIONS } from "@/lib/public-site";
 import { breadcrumbJsonLd, jsonLdGraph, pageMetadata } from "@/lib/seo";
 
@@ -18,20 +19,18 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
-  const [{ interest }, settings, heroThemes] = await Promise.all([searchParams, getPublicSiteSettings(), getPublicHeroThemes()]);
+  const [{ interest }, settings, heroThemes, pageContent, styles] = await Promise.all([
+    searchParams,
+    getPublicSiteSettings(),
+    getPublicHeroThemes(),
+    getPublicPageContent("contact"),
+    getPublicDanceStyles(),
+  ]);
 
   return (
     <>
       <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "Contact", path: "/contact" }]))} />
-      <PageHero
-        theme={heroThemes.contact}
-        eyebrow="Contact Malhaar Dance Company"
-        heading={[
-          { text: "Get in" },
-          { text: "Touch" },
-        ]}
-        lead="Interested in joining Malhaar, booking a performance, or supporting our work? Send us a message and we will reply by email."
-      />
+      <PageHero theme={heroThemes.contact} {...pageHeroProps(pageContent.hero)} />
 
       <PageSection>
         <div className="grid gap-10 lg:grid-cols-5 lg:gap-16">
@@ -73,7 +72,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
             </div>
           </div>
           <div className="lg:col-span-3">
-            <InquiryForm defaultInterest={typeof interest === "string" ? interest : undefined} contactEmail={settings.email} />
+            <InquiryForm styleNames={styles.map((style) => style.name)} defaultInterest={typeof interest === "string" ? interest : undefined} contactEmail={settings.email} />
           </div>
         </div>
       </PageSection>

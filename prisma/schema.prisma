@@ -17,6 +17,13 @@ enum AdminRole {
   STAFF
 }
 
+/** FULL: the whole guide on the form. COLLAPSED: behind a "Read the class guide" button. HIDDEN: not on the website at all. */
+enum RegistrationPolicyDisplay {
+  FULL
+  COLLAPSED
+  HIDDEN
+}
+
 enum ContentRole {
   OWNER
   EDITOR
@@ -122,10 +129,20 @@ model DanceProgram {
   isActive             Boolean               @default(true)
   classes              Class[]
   registrationRequests RegistrationRequest[]
+  // How the program appears on the public website as a dance style (Content Portal → Dance Styles).
+  // The name and isActive above stay managed in Studio Admin.
+  websiteVisible       Boolean               @default(false)
+  websiteSortOrder     Int                   @default(0)
+  websiteSummary       String?               @db.Text
+  websiteDescription   String?               @db.Text
+  websiteAudience      String?
+  websitePhotoId       String?
+  websitePhoto         MediaAsset?           @relation(fields: [websitePhotoId], references: [id], onDelete: SetNull)
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
 
   @@index([isActive])
+  @@index([websiteVisible])
 }
 
 model FamilyGuardian {
@@ -517,6 +534,8 @@ model StudioSettings {
   registrationPolicyContent        String @db.Text
   registrationPolicyAgreementLabel String @default("I have read and agree to the studio's policies and procedures.")
   registrationPolicyVersion        Int    @default(1)
+  // How the public registration form shows the guide; the agreement is always required.
+  registrationPolicyDisplay        RegistrationPolicyDisplay @default(FULL)
 
   // Discount policy (§4.4) — was env-only (DISCOUNT_MULTI_CLASS_PCT/DISCOUNT_SIBLING_PCT), now admin-editable
   multiClassDiscountPct Decimal @default(0.05) @db.Decimal(5, 4)
@@ -656,6 +675,7 @@ model MediaAsset {
   pressImages      PressItem[]        @relation("PressItemImage")
   pressDocuments   PressItem[]        @relation("PressItemDocument")
   profiles         PublicProfile[]
+  danceStyles      DanceProgram[]
   siteSlots        SiteMediaSlot[]
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
@@ -825,6 +845,16 @@ model WebsiteSettings {
   updatedByName  String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+// The edited wording of one public page (key from EDITABLE_PAGE_KEYS). A page with no row, or a
+// section missing from `content`, shows the wording that ships with the site.
+model PageContent {
+  pageKey       String   @id
+  content       Json
+  updatedByName String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model ContentAuditLog {

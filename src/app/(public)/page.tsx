@@ -2,8 +2,10 @@ import { MessageCircle } from "lucide-react";
 import Image from "next/image";
 
 import {
+  getPublicDanceStyles,
   getPublicFestivals,
   getPublicJobOpenings,
+  getPublicPageContent,
   getPublicPerformances,
   getPublicProfiles,
   getPublicSiteMedia,
@@ -14,29 +16,23 @@ import { CtaLink } from "@/components/public/cta-link";
 import { InquiryForm } from "@/components/public/inquiry-form";
 import { JsonLd } from "@/components/public/json-ld";
 import { Panel } from "@/components/public/panel";
+import { Paragraphs } from "@/components/public/paragraphs";
 import { SectionDots } from "@/components/public/section-dots";
 import { SectionHeading } from "@/components/public/section-heading";
 import { SectionPager } from "@/components/public/section-pager";
 import { SiteHeaderContainer } from "@/components/public/site-header-container";
 import { videoDeliveryUrl } from "@/lib/cloudinary-url";
+import { toHeadingParts, toLines } from "@/lib/page-content";
 import {
-  ABOUT_STORY,
   ANANTA_INTEREST,
-  ANANTA_INTRO,
-  CAREERS_INTRO,
   HOME_SECTIONS,
   PERFORMANCE_PHOTOS,
-  PERFORMANCES_INTRO,
-  PRESS_KINDS,
   SITE_LOCATION_LINE,
   SITE_LOCATIONS,
   SITE_NAME,
-  SUPPORT_INTRO,
-  TRAINING_PROGRAMS,
   inquiryHref,
 } from "@/lib/public-site";
 import { jsonLdGraph, organizationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
-import { trainingSlot } from "@/lib/site-media";
 import type { PublicImage, PublicPerformance } from "@/types/content";
 
 import type { Metadata } from "next";
@@ -84,13 +80,16 @@ function homePerformancePhotos(performances: PublicPerformance[]): readonly Publ
 
 // The home page: short full-screen teasers, each leading to its own page.
 export default async function HomePage() {
-  const [festivals, performances, profiles, settings, siteMedia, jobs] = await Promise.all([
+  const [festivals, performances, profiles, settings, siteMedia, jobs, text, styles, pressText] = await Promise.all([
     getPublicFestivals(),
     getPublicPerformances(),
     getPublicProfiles(),
     getPublicSiteSettings(),
     getPublicSiteMedia(),
     getPublicJobOpenings(),
+    getPublicPageContent("home"),
+    getPublicDanceStyles(),
+    getPublicPageContent("press"),
   ]);
   const introVideo = siteMedia["home-intro-video"];
   const founders = siteMedia.founders;
@@ -139,18 +138,13 @@ export default async function HomePage() {
                     where it is, not only the tagline. */}
                 <h1 className="flex flex-col items-start gap-6">
                   <span className="font-condensed text-sm font-normal tracking-widest text-background/80 uppercase">
-                    {SITE_NAME} · {SITE_LOCATION_LINE}
+                    {text.hero.eyebrow}
                   </span>
                   <SectionHeading
                     as="span"
                     size="hero"
                     className="block text-background"
-                    parts={[
-                      { text: "Rooted in" },
-                      { text: "Tradition,", breakAfter: true },
-                      { text: "alive in" },
-                      { text: "Expression" },
-                    ]}
+                    parts={toHeadingParts(text.hero.heading)}
                   />
                 </h1>
                 <p className={`${LEAD_CLASS} max-w-xl text-background/85!`}>{settings.homeIntro}</p>
@@ -181,19 +175,8 @@ export default async function HomePage() {
                 />
               </div>
               <div className="flex flex-col items-center gap-6 text-center">
-                <SectionHeading
-                  parts={[
-                    { text: "A shared" },
-                    { text: "Journey" },
-                    { text: "in dance,", breakAfter: true },
-                    { text: "from Oman to Chicago" },
-                  ]}
-                />
-                <p className={LEAD_CLASS}>{ABOUT_STORY[2]}</p>
-                <p className={LEAD_CLASS}>
-                  Founded by sisters Sreevidhya Vijayan and Varsha Vijayan, whose shared journey in dance began at a
-                  young age in Oman.
-                </p>
+                <SectionHeading parts={toHeadingParts(text.about.heading)} />
+                <Paragraphs text={text.about.text} className={LEAD_CLASS} />
                 <CtaLink href="/about" variant="outline">
                   About Malhaar
                 </CtaLink>
@@ -204,36 +187,29 @@ export default async function HomePage() {
           <Panel id="training" label="Training" tone="lilac" decor="center">
             <div className="flex flex-col gap-8">
               <div className="grid items-end gap-4 lg:grid-cols-2 lg:gap-10">
-                <p className={`${LEAD_CLASS} lg:text-right`}>
-                  Our training develops strong foundations, musicality, expression, discipline, stage confidence, and
-                  an understanding of the art form.
-                </p>
-                <SectionHeading
-                  parts={[
-                    { text: "Dance" },
-                    { text: "Training" },
-                    { text: "at Malhaar" },
-                  ]}
-                />
+                <div className="flex flex-col gap-4">
+                  <Paragraphs text={text.training.text} className={`${LEAD_CLASS} lg:text-right`} />
+                </div>
+                <SectionHeading parts={toHeadingParts(text.training.heading)} />
               </div>
               <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-                {TRAINING_PROGRAMS.map((program) => (
-                  <li key={program.name} className="flex flex-col bg-card shadow-sm">
+                {styles.map((style) => (
+                  <li key={style.name} className="flex flex-col bg-card shadow-sm">
                     <div className="relative aspect-4/3 overflow-hidden">
                       <Image
-                        src={siteMedia[trainingSlot(program.name)].src}
-                        alt={siteMedia[trainingSlot(program.name)].alt}
+                        src={style.photo.src}
+                        alt={style.photo.alt}
                         fill
                         sizes="(min-width: 768px) 30vw, 90vw"
                         className="object-cover"
-                        style={{ objectPosition: siteMedia[trainingSlot(program.name)].position }}
+                        style={{ objectPosition: style.photo.position }}
                       />
                     </div>
                     <div className="flex flex-1 flex-col gap-3 p-6 text-center">
                       <h3 className="font-public text-xl font-light tracking-wide text-foreground uppercase">
-                        {program.name}
+                        {style.name}
                       </h3>
-                      <p className="font-public text-sm leading-relaxed text-muted-foreground">{program.summary}</p>
+                      <p className="font-public text-sm leading-relaxed text-muted-foreground">{style.summary}</p>
                       <Link href="/register" className={`mt-auto ${TEXT_LINK_CLASS}`}>
                         Register for classes
                       </Link>
@@ -252,14 +228,8 @@ export default async function HomePage() {
 
           <Panel id="instructors" label="Instructors" tone="blush" decor="left">
             <div className="flex flex-col items-center gap-8">
-              <SectionHeading
-                className="text-center"
-                parts={[
-                  { text: "Meet the" },
-                  { text: "Founders" },
-                  { text: "& instructors" },
-                ]}
-              />
+              <SectionHeading className="text-center" parts={toHeadingParts(text.instructors.heading)} />
+              <Paragraphs text={text.instructors.text} className={`${LEAD_CLASS} max-w-3xl text-center`} />
               <ul className="grid w-full max-w-4xl gap-8 sm:grid-cols-2 lg:gap-12">
                 {profiles.map((instructor) => (
                   <li key={instructor.name} className="flex flex-col items-center gap-2 text-center">
@@ -291,13 +261,8 @@ export default async function HomePage() {
           <Panel id="performances" label="Performances" tone="warm" decor="right">
             <div className="grid items-center gap-10 lg:grid-cols-5 lg:gap-12">
               <div className="flex flex-col items-start gap-6 lg:col-span-2">
-                <SectionHeading
-                  parts={[
-                    { text: "From training" },
-                    { text: "to the Stage" },
-                  ]}
-                />
-                <p className={LEAD_CLASS}>{PERFORMANCES_INTRO[0]}</p>
+                <SectionHeading parts={toHeadingParts(text.performances.heading)} />
+                <Paragraphs text={text.performances.text} className={LEAD_CLASS} />
                 <CtaLink href="/performances">View Performances</CtaLink>
               </div>
               <ul className="grid grid-cols-2 gap-4 lg:col-span-3">
@@ -339,16 +304,12 @@ export default async function HomePage() {
                 </div>
               )}
               <div className={`flex flex-col items-center gap-8 text-center ${latestFestival ? "" : "lg:col-span-2"}`}>
+                {/* The latest festival's year is always its own last line under the editable heading. */}
                 <SectionHeading
                   size="stacked"
-                  parts={[
-                    { text: "Malhaar", breakAfter: true },
-                    { text: "Ananta", breakAfter: true },
-                    { text: "Arts Festival", breakAfter: true },
-                    ...(latestFestival ? [{ text: latestFestival.year }] : []),
-                  ]}
+                  parts={toHeadingParts(latestFestival ? `${text.ananta.heading}\n${latestFestival.year}` : text.ananta.heading)}
                 />
-                <p className={LEAD_CLASS}>{ANANTA_INTRO[0]}</p>
+                <Paragraphs text={text.ananta.text} className={LEAD_CLASS} />
                 <div className="flex flex-wrap justify-center gap-3">
                   {latestFestival?.ticketUrl && <CtaLink href={latestFestival.ticketUrl}>Book Tickets</CtaLink>}
                   {latestFestival && <CtaLink href="/ananta">Discover Ananta Arts Festival</CtaLink>}
@@ -362,19 +323,10 @@ export default async function HomePage() {
 
           <Panel id="press" label="Press & Media" tone="warm" decor="left">
             <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center">
-              <SectionHeading
-                parts={[
-                  { text: "Malhaar" },
-                  { text: "in the Press" },
-                  { text: "& media" },
-                ]}
-              />
-              <p className={LEAD_CLASS}>
-                {SITE_NAME}’s journey continues to grow through performances, collaborations, cultural initiatives,
-                and engagement with the wider arts community.
-              </p>
+              <SectionHeading parts={toHeadingParts(text.press.heading)} />
+              <Paragraphs text={text.press.text} className={LEAD_CLASS} />
               <ul className="flex flex-wrap justify-center gap-3">
-                {PRESS_KINDS.map((kind) => (
+                {toLines(pressText.kinds.items).map((kind) => (
                   <li
                     key={kind}
                     className="border border-primary/30 bg-card/70 px-4 py-2 font-condensed text-sm tracking-widest text-foreground uppercase"
@@ -389,13 +341,8 @@ export default async function HomePage() {
 
           <Panel id="support" label="Support Malhaar" tone="blush" decor="right">
             <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center">
-              <SectionHeading
-                parts={[
-                  { text: "Help keep the" },
-                  { text: "Arts thriving" },
-                ]}
-              />
-              <p className={LEAD_CLASS}>{SUPPORT_INTRO[0]}</p>
+              <SectionHeading parts={toHeadingParts(text.support.heading)} />
+              <Paragraphs text={text.support.text} className={LEAD_CLASS} />
               <CtaLink href="/support">Contact Malhaar</CtaLink>
             </div>
           </Panel>
@@ -403,8 +350,8 @@ export default async function HomePage() {
           {jobs.length > 0 && (
             <Panel id="careers" label="Careers" tone="lilac" decor="center">
               <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center">
-                <SectionHeading parts={[{ text: "Join our Team" }]} />
-                <p className={LEAD_CLASS}>{CAREERS_INTRO}</p>
+                <SectionHeading parts={toHeadingParts(text.careers.heading)} />
+                <Paragraphs text={text.careers.text} className={LEAD_CLASS} />
                 <ul className="flex flex-wrap justify-center gap-3">
                   {jobs.map((job) => (
                     <li
@@ -433,15 +380,8 @@ export default async function HomePage() {
           >
             <div className="grid items-center gap-10 lg:grid-cols-5 lg:gap-12">
               <div className="flex flex-col gap-6 lg:col-span-2">
-                <SectionHeading
-                  parts={[
-                    { text: "Get in" },
-                    { text: "Touch" },
-                  ]}
-                />
-                <p className={LEAD_CLASS}>
-                  Interested in joining Malhaar, booking a performance, or supporting our work? Send us a message.
-                </p>
+                <SectionHeading parts={toHeadingParts(text.contact.heading)} />
+                <Paragraphs text={text.contact.text} className={LEAD_CLASS} />
                 <dl className="grid grid-cols-2 gap-6">
                   {SITE_LOCATIONS.map((location) => (
                     <div key={location}>
@@ -489,7 +429,7 @@ export default async function HomePage() {
                 </nav>
               </div>
               <div className="lg:col-span-3">
-                <InquiryForm contactEmail={settings.email} />
+                <InquiryForm styleNames={styles.map((style) => style.name)} contactEmail={settings.email} />
               </div>
             </div>
           </Panel>

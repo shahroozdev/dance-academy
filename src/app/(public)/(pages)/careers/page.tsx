@@ -1,13 +1,14 @@
 import { GENERAL_APPLICATION } from "@/actions/inquiries.schema";
-import { getPublicHeroThemes, getPublicJobOpenings, getPublicSiteSettings } from "@/actions/public-content";
+import { getPublicHeroThemes, getPublicJobOpenings, getPublicPageContent, getPublicSiteSettings } from "@/actions/public-content";
 import { CtaLink } from "@/components/public/cta-link";
 import { JobApplicationForm } from "@/components/public/job-application-form";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { PageSection } from "@/components/public/page-section";
+import { Paragraphs } from "@/components/public/paragraphs";
 import { SectionHeading } from "@/components/public/section-heading";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
-import { CAREERS_INTRO } from "@/lib/public-site";
+import { pageHeroProps, toHeadingParts } from "@/lib/page-content";
 import { breadcrumbJsonLd, jsonLdGraph, pageMetadata } from "@/lib/seo";
 
 import type { Metadata } from "next";
@@ -23,18 +24,19 @@ export const metadata: Metadata = pageMetadata({
 const APPLY_ID = "apply";
 
 export default async function CareersPage({ searchParams }: PageProps<"/careers">) {
-  const [{ position }, jobs, settings, heroThemes] = await Promise.all([
+  const [{ position }, jobs, settings, heroThemes, pageContent] = await Promise.all([
     searchParams,
     getPublicJobOpenings(),
     getPublicSiteSettings(),
     getPublicHeroThemes(),
+    getPublicPageContent("careers"),
   ]);
   const chosenPosition = jobs.find((job) => job.id === position)?.id ?? jobs.at(0)?.id ?? GENERAL_APPLICATION;
 
   return (
     <>
       <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "Careers", path: "/careers" }]))} />
-      <PageHero theme={heroThemes.careers} eyebrow="Careers" heading={[{ text: "Join our Team" }]} lead={CAREERS_INTRO} />
+      <PageHero theme={heroThemes.careers} {...pageHeroProps(pageContent.hero)} />
 
       <PageSection>
         {jobs.length > 0 ? (
@@ -53,15 +55,16 @@ export default async function CareersPage({ searchParams }: PageProps<"/careers"
             ))}
           </ul>
         ) : (
-          <p className="mx-auto max-w-3xl text-center font-public text-base leading-relaxed text-muted-foreground lg:text-lg">
-            There are no open positions right now. You are welcome to send a general application below.
-          </p>
+          <div className="mx-auto flex max-w-3xl flex-col gap-4 text-center">
+            <Paragraphs text={pageContent.noOpenings.text} className="font-public text-base leading-relaxed text-muted-foreground lg:text-lg" />
+          </div>
         )}
       </PageSection>
 
       <PageSection tone="tint">
         <div id={APPLY_ID} className="mx-auto flex max-w-3xl scroll-mt-24 flex-col gap-8">
-          <SectionHeading className="text-center" parts={[{ text: "Apply to Malhaar" }]} />
+          <SectionHeading className="text-center" parts={toHeadingParts(pageContent.apply.heading)} />
+          <Paragraphs text={pageContent.apply.text} className="font-public text-base leading-relaxed text-muted-foreground lg:text-lg text-center" />
           {/* Keyed by the position so choosing another opening's Apply button starts the form afresh. */}
           <JobApplicationForm
             key={chosenPosition}

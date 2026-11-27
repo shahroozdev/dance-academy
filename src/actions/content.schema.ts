@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CONTENT_ENTITIES } from "@/types/content";
+import { EDITABLE_PAGE_KEYS, type EditablePageKey, type PageContentMap } from "@/types/page-content";
 import { HERO_THEME_KEYS } from "@/types/site-appearance";
 
 // Validation for everything the Content Portal saves. Form fields are plain strings (an empty
@@ -166,6 +167,25 @@ export const profileSchema = z.object({
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
+// ---------- Dance styles (Studio Admin's programs, as shown on the website) ----------
+
+export const danceStyleSchema = z
+  .object({
+    summary: optionalText(400),
+    description: optionalText(4000),
+    audience: optionalText(60),
+    photoId: z.string(),
+    isVisible: z.boolean(),
+  })
+  .superRefine((style, ctx) => {
+    if (!style.isVisible) return;
+    if (!style.summary) ctx.addIssue({ code: "custom", path: ["summary"], message: "Write a short summary before showing this style" });
+    if (!style.description) {
+      ctx.addIssue({ code: "custom", path: ["description"], message: "Write the Training page text before showing this style" });
+    }
+  });
+export type DanceStyleInput = z.infer<typeof danceStyleSchema>;
+
 // ---------- Website settings ----------
 
 const heroThemeSchema = z.enum(HERO_THEME_KEYS);
@@ -192,6 +212,59 @@ export const websiteSettingsSchema = z.object({
   heroThemes: heroThemesSchema,
 });
 export type WebsiteSettingsInput = z.infer<typeof websiteSettingsSchema>;
+
+// ---------- Page text ----------
+
+export const editablePageKeySchema = z.enum(EDITABLE_PAGE_KEYS);
+
+const pageHeroTextSchema = z.object({
+  eyebrow: text("Small label", 120),
+  heading: text("Heading", 200),
+  lead: optionalText(800),
+});
+const textSectionSchema = z.object({ heading: text("Heading", 200), text: optionalText(3000) });
+const heroOnlySchema = z.object({ hero: pageHeroTextSchema });
+const textOnlySchema = z.object({ text: optionalText(3000) });
+const headingOnlySchema = z.object({ heading: text("Heading", 200) });
+const lineListSchema = z.object({ items: optionalText(1000) });
+
+/** One schema per editable page; each top-level key is a section that is checked and defaulted on its own. */
+export const PAGE_CONTENT_SCHEMAS = {
+  home: z.object({
+    hero: pageHeroTextSchema.omit({ lead: true }),
+    about: textSectionSchema,
+    training: textSectionSchema,
+    instructors: textSectionSchema,
+    performances: textSectionSchema,
+    ananta: textSectionSchema,
+    press: textSectionSchema,
+    support: textSectionSchema,
+    careers: textSectionSchema,
+    contact: textSectionSchema,
+  }),
+  about: z.object({
+    hero: pageHeroTextSchema,
+    story: textSectionSchema,
+    vision: textSectionSchema,
+    pillars: z.object({ heading: text("Heading", 200), items: z.array(text("Tile title", 80)).length(4) }),
+  }),
+  training: z.object({ hero: pageHeroTextSchema, join: textSectionSchema }),
+  instructors: heroOnlySchema,
+  performances: z.object({ hero: pageHeroTextSchema, intro: textOnlySchema, kinds: lineListSchema, invite: textSectionSchema }),
+  ananta: z.object({
+    intro: textOnlySchema,
+    about: textSectionSchema,
+    highlights: headingOnlySchema,
+    artists: headingOnlySchema,
+    sponsors: textSectionSchema,
+    contact: textSectionSchema,
+    future: textSectionSchema,
+  }),
+  press: z.object({ hero: pageHeroTextSchema, kinds: lineListSchema, inquiries: textSectionSchema }),
+  support: z.object({ hero: pageHeroTextSchema, body: textOnlySchema, involved: textSectionSchema }),
+  careers: z.object({ hero: pageHeroTextSchema, noOpenings: textOnlySchema, apply: textSectionSchema }),
+  contact: heroOnlySchema,
+} satisfies { [K in EditablePageKey]: z.ZodType<PageContentMap[K]> };
 
 // ---------- Content users ----------
 

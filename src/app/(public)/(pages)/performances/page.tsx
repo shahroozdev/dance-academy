@@ -1,13 +1,15 @@
 import Image from "next/image";
 
-import { getPublicHeroThemes, getPublicPerformances } from "@/actions/public-content";
+import { getPublicHeroThemes, getPublicPageContent, getPublicPerformances } from "@/actions/public-content";
 import { Link } from "@/components/Link";
 import { CtaLink } from "@/components/public/cta-link";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { PageSection } from "@/components/public/page-section";
+import { Paragraphs } from "@/components/public/paragraphs";
 import { SectionHeading } from "@/components/public/section-heading";
-import { PERFORMANCE_KINDS, PERFORMANCE_PHOTOS, PERFORMANCES_INTRO, inquiryHref } from "@/lib/public-site";
+import { pageHeroProps, toHeadingParts, toLines } from "@/lib/page-content";
+import { PERFORMANCE_PHOTOS, inquiryHref } from "@/lib/public-site";
 import { breadcrumbJsonLd, jsonLdGraph, pageMetadata } from "@/lib/seo";
 import type { PublicImage, PublicPerformance } from "@/types/content";
 
@@ -86,7 +88,7 @@ function PerformancePhotoGrid({ photos }: { photos: readonly PublicImage[] }) {
 }
 
 export default async function PerformancesPage() {
-  const [performances, heroThemes] = await Promise.all([getPublicPerformances(), getPublicHeroThemes()]);
+  const [performances, heroThemes, pageContent] = await Promise.all([getPublicPerformances(), getPublicHeroThemes(), getPublicPageContent("performances")]);
   // A performance appears as a card once it has a cover image; its gallery photos always join
   // the grid. The built-in photos are only used when the portal's content cannot be read.
   const featured = performances.filter((performance) => performance.cover);
@@ -96,24 +98,14 @@ export default async function PerformancesPage() {
   return (
     <>
       <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "Performances", path: "/performances" }]))} />
-      <PageHero
-        theme={heroThemes.performances}
-        eyebrow="Performances"
-        heading={[
-          { text: "From training" },
-          { text: "to the Stage" },
-        ]}
-        lead={PERFORMANCES_INTRO[0]}
-      />
+      <PageHero theme={heroThemes.performances} {...pageHeroProps(pageContent.hero)} />
 
       <PageSection>
         <div className="flex flex-col gap-10">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-            <p className="font-public text-base leading-relaxed text-muted-foreground lg:text-lg">
-              {PERFORMANCES_INTRO[1]}
-            </p>
+            <Paragraphs text={pageContent.intro.text} className="font-public text-base leading-relaxed text-muted-foreground lg:text-lg" />
             <ul className="flex flex-wrap justify-center gap-3">
-              {PERFORMANCE_KINDS.map((kind) => (
+              {toLines(pageContent.kinds.items).map((kind) => (
                 <li
                   key={kind}
                   className="border border-primary/30 bg-card px-4 py-2 font-condensed text-sm tracking-widest text-foreground uppercase"
@@ -130,15 +122,8 @@ export default async function PerformancesPage() {
 
       <PageSection tone="tint">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-          <SectionHeading
-            parts={[
-              { text: "Invite Malhaar" },
-              { text: "to perform" },
-            ]}
-          />
-          <p className="font-public text-base leading-relaxed text-muted-foreground lg:text-lg">
-            For performance bookings, cultural programs, and collaborations, send us a message.
-          </p>
+          <SectionHeading parts={toHeadingParts(pageContent.invite.heading)} />
+          <Paragraphs text={pageContent.invite.text} className="font-public text-base leading-relaxed text-muted-foreground lg:text-lg" />
           <div className="flex flex-wrap justify-center gap-3">
             <CtaLink href={inquiryHref("Performance Booking")}>Book a Performance</CtaLink>
             <CtaLink href={inquiryHref("Collaboration")} variant="outline">

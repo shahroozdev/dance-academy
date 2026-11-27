@@ -54,6 +54,7 @@ const usageCount = {
     pressImages: true,
     pressDocuments: true,
     profiles: true,
+    danceStyles: true,
     siteSlots: true,
   },
 } satisfies Prisma.MediaAssetInclude["_count"];

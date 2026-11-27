@@ -1,5 +1,26 @@
 # Updates Summary
 
+## 2026-11-27
+
+- New Page Text section in the Content Portal (for Content Owners). You can now change the small label, the big heading and the introduction at the top of the About, Training, Instructors, Performances, Press & Media, Support, Careers and Contact pages. Changes appear on the website as soon as you save.
+- In the heading box, each new line starts a new line on the website. Leaving the introduction empty hides it.
+- Each page has a "Restore original wording" button and a "View page" link. The list shows which pages have been edited, when, and by whom.
+- The home page is now in Page Text too: the big heading at the top and the heading and text of every section, including "A shared Journey in dance, from Oman to Chicago".
+- The About page's Our Story, Our Vision and "What Malhaar brings together" (including the four tile names), and the Training page's closing "Join us in Wood Dale & Elgin" section, can now be edited as well.
+- In text boxes, leave a blank line to start a new paragraph. Leaving a section's text empty shows just its heading.
+- New Dance Styles section in the Content Portal. It lists the same dance programs you manage in Studio Admin, so there is now one list of styles for registration and the website.
+- For each style you can write the short summary shown on the home page, the text shown on the Training page, who it is for (for example "Adults"), and choose a photo. Styles that already appear on the website start with their current wording and photo.
+- A Content Owner switches each style on or off for the website and sets the order. Switched-on styles appear on the Training page, on the home page, and as choices in the contact form. Until at least one is switched on, the website keeps showing its current four styles.
+- Adding or renaming a style is done in Studio Admin, under Programs, and the website follows automatically. A program made inactive there disappears from the website.
+- Bharatanatyam and Bollywood are switched on as the website's dance styles from the start, with the same wording and photos visitors see today. Mohiniyattam and Semi Classical will show again once they are added as programs in Studio Admin and switched on in Dance Styles.
+- The Inquiries screen's topic filter now lists every topic messages have actually been sent under.
+- You can now choose how the registration form shows the class guide (Studio Admin → Settings → Registration Policy): the full guide as today, a "Read the class guide" button that opens it, or hidden completely so the guide is not on the website at all.
+- When the guide is hidden, parents still have to tick the agreement, and each registration still keeps the exact guide wording in force at the time. Changing this setting does not create a new policy version.
+- The rest of the website's wording can now be changed in Page Text: the Performances page (introduction, the list of kinds of performances, and "Invite Malhaar to perform"), Press & Media (the list of kinds of coverage, also shown on the home page, and the media inquiries section), Support ("Get Involved" and its introduction), and Careers (the message shown when no position is open, and the application section).
+- The Ananta Festival pages now appear in Page Text too: the introduction, About the Festival, the section headings, the Sponsors and Festival Contact boxes, and the closing "More than a single event" section. Each festival's own heading, dates, venue and artists are still changed in Festivals.
+- Lists of tiles (such as the kinds of performances) are typed one per line; leaving the list empty hides the tiles.
+- The Content Portal user manual has been updated with new sections on Page Text and Dance Styles, and on where to change the registration form's class guide.
+
 ## 2026-11-17
 
 - All of the website's photos and videos, the studio logo, expense receipts and uploaded documents are now stored in the studio's own Cloudinary account. All 350 existing files were copied over and checked one by one, and nothing was lost.

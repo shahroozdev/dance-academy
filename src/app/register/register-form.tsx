@@ -9,14 +9,14 @@ import {
   type RegistrationRequestCreateInput,
 } from "@/actions/registrations.schema";
 import type { PublicRegistrationPolicy } from "@/actions/settings";
+import { REGISTRATION_GUIDE_INTRO, RegistrationGuide } from "@/app/register/registration-guide";
 import { Button } from "@/components/common/button";
 import { Card, CardDescription, CardTitle } from "@/components/common/card";
 import { FORM, FormFeilds } from "@/components/common/form";
-import { RegistrationPolicyContent } from "@/components/common/registration-policy-content";
 import { Logo } from "@/components/layout/logo";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { useMutate } from "@/hooks/useMutate";
-import { todayIsoDate } from "@/lib/utils";
+import { cn, todayIsoDate } from "@/lib/utils";
 
 const GENDER_OPTIONS = [
   { label: "Male", value: "MALE" },
@@ -210,20 +210,16 @@ export function RegisterForm({ programOptions, policy, logoSrc }: RegisterFormPr
               <div className="space-y-1">
                 <p className="text-base font-semibold text-foreground">Review &amp; Consent</p>
                 <p className="text-sm text-muted-foreground">
-                  Please review the class guide, then confirm your choices to complete registration.
+                  {REGISTRATION_GUIDE_INTRO[policy.registrationPolicyDisplay]}
                 </p>
               </div>
-              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.6fr)]">
-                <div className="relative overflow-hidden rounded-xl border bg-muted/20 shadow-sm">
-                  <div className="max-h-[34rem] overflow-y-auto p-4 pr-3 sm:p-5 sm:pr-4">
-                    <RegistrationPolicyContent
-                      title={policy.registrationPolicyTitle}
-                      content={policy.registrationPolicyContent}
-                      version={policy.registrationPolicyVersion}
-                    />
-                  </div>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-background/90 to-transparent" />
-                </div>
+              <div
+                className={cn(
+                  "grid items-start gap-4",
+                  policy.registrationPolicyContent !== null && "lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.6fr)]",
+                )}
+              >
+                <RegistrationGuide policy={policy} />
                 <div className="space-y-5 rounded-xl border bg-primary/5 p-4 shadow-sm lg:sticky lg:top-4">
                   <div className="flex gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">

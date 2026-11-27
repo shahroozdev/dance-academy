@@ -94,6 +94,18 @@ export type PublicProfile = {
 /** The file shown in each fixed place on the website, by slot key (src/lib/site-media.ts). */
 export type PublicSiteMedia = Record<string, PublicImage>;
 
+/** A dance program shown on the website (Training page, home page, contact form). */
+export type PublicDanceStyle = {
+  name: string;
+  /** One or two sentences for the home page card. */
+  summary: string;
+  /** The Training page text; a blank line starts a new paragraph. */
+  description: string;
+  /** e.g. "Adults"; null when the style is for everyone. */
+  audience: string | null;
+  photo: PublicImage;
+};
+
 export type PublicSocialLink = { href: string; label: "Facebook" | "Instagram" };
 
 export type PublicSiteSettings = {

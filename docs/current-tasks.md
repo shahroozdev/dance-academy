@@ -5,6 +5,146 @@ Shared source of truth for what's in progress, what's next, and what's done — 
 
 ## In Progress
 
+- **2026-11-27: Make the public website's text editable from the Content Portal (client WhatsApp requests).**
+  The client could not edit the home "A shared Journey…" write-up, page headings, the registration
+  guidelines' visibility, or the list of dance styles. Fixed wording lives in `src/lib/public-site.ts` and in
+  each public page's `PageHero` props. Approach: one `PageContent` row per public page (`pageKey` + validated
+  JSON), the current fixed text as the fallback (site never changes until someone saves), a new portal
+  section **Page Text** (`/content/pages`, `/content/pages/[key]`), owner-only saves that go live at once
+  (same as Website Settings), audit + `revalidateWholePublicSite()`. Layout, colours, menu and page addresses
+  stay in code.
+  - **Step 1 — page headings: code complete 2026-11-27; waiting on the database change.** Model `PageContent`
+    + migration `prisma/migrations/20261127090000_add_page_content` (one CREATE TABLE, additive). Types
+    `src/types/page-content.ts`; defaults, `readPageContent` (per-section fallback) and `pageHeroProps`
+    (heading lines → `HeadingPart`s) in `src/lib/page-content.ts`; schema `pageContentSchema` in
+    `content.schema.ts`; actions `src/actions/content-pages.ts` (`getContentPages`, `getContentPage`, owner-only
+    `updatePageContent`, audit entity `page`, revalidates that page); public reader `getPublicPageContent(key)`
+    in `public-content.ts`; the 8 pages now pass `{...pageHeroProps(pageContent.hero)}` to `PageHero`. Portal:
+    "Page Text" in the Manage group, `/content/pages` (list) and `/content/pages/[key]` (editor, "Restore
+    original wording", "View page"). Festival and single-performance heroes stay on their own records.
+    Checked: TypeScript, lint, 534 unit tests (7 new in `content-pages.test.ts`), `npm run build`. Not yet
+    opened in a browser, signed in, against a database that has the table.
+    **Next:** (1) owner approves → apply only that SQL to the hosted database, then
+    `prisma migrate resolve --applied 20261127090000_add_page_content`; deploy after that (before it, the
+    public pages fall back to the original wording and the portal list opens, but saving fails). (2) Signed-in
+    check: edit About's heading over two lines, save, see it on /about, restore original. (3) Add Page Text to
+    the Content Portal manual (can wait for Step 5).
+  - **Step 2 — page body text: code complete 2026-11-27 (same database change as Step 1, nothing new).**
+    `PageContent` is now typed per page (`PageContentMap` in `src/types/page-content.ts`, one zod schema per
+    page in `PAGE_CONTENT_SCHEMAS`, `content.schema.ts`). New page key `home` (path `/`). Defaults moved to
+    `src/lib/page-content-defaults.ts`; the editor screen is generated from `PAGE_EDITOR_SECTIONS`
+    (`src/lib/page-content-editor.ts`), so later steps only add schema + defaults + editor config + the page
+    wiring. Heading fields: a new line = a line break (`toHeadingParts`); text fields: a blank line = a new
+    paragraph (`toParagraphs`, rendered by `components/public/paragraphs.tsx`; empty text renders nothing).
+    Editable now: Home top label + heading (the intro under it stays in Website Settings) and heading + text of
+    every home section (About "A shared Journey…", Training, Instructors, Performances, Ananta — the latest
+    festival's year is still appended — Press, Support, Careers, Contact); About story, vision, and the "What
+    Malhaar brings together" heading + 4 tile titles (tile links fixed); Training closing "Join us in…"
+    section. "Restore original wording" now fills the whole page. Saved rows from Step 1 keep working
+    (`readPageContent` defaults each missing section). Checked: TypeScript, lint, 537 unit tests, build; the
+    built HTML for /, /about, /training shows the original wording and line breaks. Still not opened
+    signed in against a database with the table.
+  - **Step 3 — Dance Styles, linked to Studio Admin's Programs: code complete 2026-11-27; waiting on a
+    second database change.** Owner's decision: one list. Website fields on `DanceProgram`
+    (`websiteVisible`, `websiteSortOrder`, `websiteSummary`, `websiteDescription`, `websiteAudience`,
+    `websitePhotoId` → `MediaAsset`, SET NULL) — migration
+    `prisma/migrations/20261127100000_add_dance_style_website_fields` (additive; generated with
+    `prisma migrate diff`). Name and isActive stay in Studio Admin; portal screen "Dance Styles"
+    (`/content/dance-styles`, `/content/dance-styles/[id]`, `src/actions/content-dance-styles.ts`,
+    `components/content/dance-style-form.tsx`) edits summary / Training text / audience / photo / website switch /
+    order, with Public Profiles' rules (editors prepare hidden styles; owner shows, hides, reorders).
+    `src/lib/dance-styles.ts`: `findBuiltInStyle` matches a program to `TRAINING_PROGRAMS` by name (prefills
+    its wording; its Website Settings training photo is the fallback photo). `getPublicDanceStyles()`
+    (public-content.ts): active + website-visible programs with text and a photo; **none → the built-in four
+    styles**, so deploying changes nothing until the owner switches one on. Used by /training (also
+    `trainingJsonLd(styles)`), the home Training cards, and the contact form (`InquiryForm` prop
+    `styleNames` + fixed `INQUIRY_TOPICS`; `submitWebsiteInquiry` refuses a topic not offered). Inbox topic
+    filter now lists the topics actually received (`getContentInquiryTopics`). Studio Admin's
+    `updateProgram`/`toggleProgramActive` refresh /training and /contact for website-visible programs.
+    Media Library usage counts include style photos. Checked: TypeScript, lint, 550 unit tests, build; built
+    / and /training still show the four original styles.
+    **Next:** (1) owner approves → apply `20261127090000_add_page_content` **and**
+    `20261127100000_add_dance_style_website_fields` to the hosted database, `prisma migrate resolve --applied`
+    for each, then deploy. **Deploying before the second one breaks Studio Admin** wherever whole program rows
+    are read (Prisma selects the new columns): the Programs list/detail/edit screens and the class create/edit
+    screens, plus the portal's Dance Styles screen. The public website falls back safely. (2) Signed-in
+    check: open each program in Dance Styles, confirm the prefilled text, switch them on, compare /training
+    and the contact form's choices. (3) Check Studio Admin program names match the built-in four; a program
+    named differently starts empty and needs its own photo.
+  - **Step 4 — Registration guide display: code complete 2026-11-27; waiting on a third database change.**
+    "Link only" was dropped: the client wants the guide out of public view, and a link would still expose it.
+    Enum `RegistrationPolicyDisplay` (FULL default / COLLAPSED / HIDDEN) + `StudioSettings.registrationPolicyDisplay`,
+    migration `prisma/migrations/20261127110000_add_registration_policy_display` (additive). Studio Admin →
+    Settings → Registration Policy has a new "On the Registration Form" card
+    (`settings-registration-policy-display.tsx`, action `updateRegistrationPolicyDisplay` — owner-only, does
+    **not** bump `registrationPolicyVersion`). `getPublicRegistrationPolicy()` returns
+    `registrationPolicyContent: null` when HIDDEN, so the text never reaches the page; registrations still
+    snapshot the full wording server-side (`registrations.ts` reads the DB directly). Register form:
+    `src/app/register/registration-guide.tsx` (object map per mode; COLLAPSED is a native `<details>`; HIDDEN
+    renders nothing and the consent box takes the full width). The Content Portal's Page Text list points
+    to where the guide is edited. Checked: TypeScript, lint, 558 unit tests (7 new incl. a render test of all
+    three modes), build. Not viewed in a browser.
+    **Deploy order:** this column is read by `/register` (public) and every Studio Admin settings read, so
+    apply it together with the other two migrations **before** deploying.
+  - **Step 5 — remaining text + manual: code complete 2026-11-27 (no new database change).** New page key
+    `ananta` (path `/ananta`; text on every `/ananta/<year>` page and the portal's festival preview —
+    `FestivalView` takes a `text` prop; saving it calls `revalidateWholePublicSite()`). Section types
+    `TextOnly`, `HeadingOnly`, `LineList` (one tile per line, `toLines`). Editable now: Performances intro, kinds
+    tiles, "Invite Malhaar" section; Press kinds tiles (also feed the home Press tiles) and inquiries
+    section; Support body and "Get Involved"; Careers no-openings message and "Apply" section; Ananta intro,
+    About the Festival, Highlights/Artists headings, Sponsors and Contact boxes, closing section. Page Text
+    list shows a `headingPreview` ("Set by each festival" for Ananta). Manual: Edition 1.1 (26 pages) with
+    new sections 09 Page Text (2 pages) and 10 Dance Styles, updated overview/settings/help/glossary/index;
+    the new pages use drawn screen illustrations, not screenshots. Checked: TypeScript, lint, 560 unit tests,
+    build, manual validation (no overflow/broken links/images); `next start` render of /careers and
+    /ananta/2026 shows the original wording (database without the table → built-in text, as designed).
+  - **Whole task — next:** (1) owner approves → apply the three migrations
+    (`20261127090000_add_page_content`, `20261127100000_add_dance_style_website_fields`,
+    `20261127110000_add_registration_policy_display`) to the hosted database and
+    `prisma migrate resolve --applied` each; **then** deploy. (2) Signed-in walkthrough: Page Text (edit +
+    restore on Home, About, Ananta), Dance Styles (prefill, switch on, order, contact-form choices), Studio
+    Admin registration-guide display (all three modes on /register). (3) `node docs/content-portal-manual/capture.mjs`
+    to add real Page Text / Dance Styles screenshots once the portal runs against that database, then rebuild
+    the manual. (4) Move this entry to Done.
+  - **2026-11-27 migration check (read-only):** hosted DB has 29/32 migrations, all finished; none of the
+    three new objects exist yet. Apply over Supabase's direct connection (port 5432) or the SQL editor —
+    `prisma migrate status` hangs on the 6543 pooler. Studio Admin programs are Ballet, Bharatanatyam,
+    Bollywood, Jazz, Western; the website's built-in styles are Bharatanatyam, Mohiniyattam, Bollywood /
+    Cinematic, Semi Classical. Decision: the owner shows/hides styles in Content Portal → Dance Styles; tell
+    the client to add Mohiniyattam and Semi Classical as programs (no classes needed) **before** switching
+    any style on, or those two leave the website.
+  - **2026-11-27: owner asked to switch on Bharatanatyam and Bollywood by default.** Data migration
+    `prisma/migrations/20261127100100_switch_on_existing_dance_styles` (generated from `TRAINING_PROGRAMS`, so
+    the wording is identical): sets `websiteVisible`, order 0/1, summary and Training text for those two
+    programs only when not yet described; other programs get `websiteSortOrder = 2`. Photos stay the current
+    Website Settings training photos. **Visible effect on deploy:** Training page, home cards and contact form
+    show only Bharatanatyam and "Bollywood" (the program's name; rename it in Studio Admin to "Bollywood /
+    Cinematic" if wanted); Mohiniyattam and Semi Classical drop off until added as programs and switched on.
+    Now **four** migrations to apply, in folder order.
+  - **2026-11-27: all four migrations APPLIED to the hosted database** at the owner's request: each SQL file
+    run in its own transaction over Supabase's session connection (port 5432), then
+    `prisma migrate resolve --applied` for each. `prisma migrate status`: 33 migrations, "Database schema is
+    up to date". Bharatanatyam and Bollywood are website-visible (order 0/1) with the current wording;
+    Ballet/Jazz/Western off; `PageContent` empty; registration guide `FULL`. The currently deployed (older)
+    code is unaffected by the added columns. A local build against this database shows /training with only
+    Bharatanatyam and Bollywood, the contact form offering those two, /register with the full guide, and the
+    home "Shared Journey" text.
+  - **2026-11-27: full local test before going live** (dev server on port 3010 — port 3000 is another
+    project). New `e2e/page-text-and-styles.spec.ts`, 15/15 pass: Page Text list, two-line heading +
+    paragraphs on /about, restore, empty-heading refusal, home "Shared Journey" + Press tiles, Ananta text
+    on the festival page; Dance Styles list/order, Training + contact form show the switched-on styles,
+    switch off/on, text and photo required, reorder; registration guide Full/Collapsed/Hidden on /register
+    (Hidden: guide text absent from the HTML). It snapshots and restores all data and removes its history
+    lines (verified: 0 page text rows, styles and guide display as before, 0 history lines). Existing
+    suites: public-site + content-portal 53/56 then 22/23 on reruns; the remaining failures are the
+    festival steps (an unknown `/ananta/<year>` answers 200, not 404, and `/ananta` redirects inside the
+    page) — **pre-existing since the 2026-10-15 Ananta loading screen**, not from this work; the page still
+    shows "not found" with `noindex`. Not covered: Studio Admin's display card in a browser (no Studio
+    Admin login in `.env`), Content Editor rights on Dance Styles in a browser (unit-tested), a real
+    contact-form send. **Next:** deploy; signed-in portal walkthrough; manual screenshots
+    (`capture.mjs`). The Training page's fixed search title/description still name Mohiniyattam and Semi
+    Classical.
+
 - **2026-11-17: All files moved to the client's own Cloudinary account (`nryff08c`); Vercel Blob removed.**
   - **Done:** new uploads (logo → `malhaar/admin/logo`, receipts → `malhaar/admin/receipts`, library PDFs →
     `malhaar/website/document` as raw files) go to Cloudinary via `uploadNewFile`; `@vercel/blob`, the Blob

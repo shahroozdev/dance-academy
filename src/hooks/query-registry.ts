@@ -2,11 +2,13 @@ import { getMonthlyBillingById, getMonthlyBillings, getStudentBillingPaymentOpti
 import { getClassMonthlyFeeById, getClassMonthlyFees } from "@/actions/class-fees";
 import { getMonthlyClassSessionTracking } from "@/actions/class-sessions";
 import { getClasses, getClassById, getClassRoster } from "@/actions/classes";
+import { getContentDanceStyleById, getContentDanceStyles } from "@/actions/content-dance-styles";
 import { getContentFestivalById, getContentFestivals } from "@/actions/content-festivals";
-import { getContentInquiries, getContentInquirySummary } from "@/actions/content-inquiries";
+import { getContentInquiries, getContentInquirySummary, getContentInquiryTopics } from "@/actions/content-inquiries";
 import { getContentJobOpeningById, getContentJobOpenings } from "@/actions/content-jobs";
 import { getContentMediaAssets } from "@/actions/content-media";
 import { getContentHistory, getContentOverview } from "@/actions/content-overview";
+import { getContentPage, getContentPages } from "@/actions/content-pages";
 import { getContentPerformanceById, getContentPerformances } from "@/actions/content-performances";
 import { getContentPressItemById, getContentPressItems } from "@/actions/content-press";
 import { getContentProfileById, getContentProfiles } from "@/actions/content-profiles";
@@ -96,10 +98,15 @@ export const queryRegistry = {
   getContentMediaAssets,
   getContentProfiles,
   getContentProfileById,
+  getContentDanceStyles,
+  getContentDanceStyleById,
   getContentWebsiteSettings,
+  getContentPages,
+  getContentPage,
   getContentSiteMedia,
   getContentInquiries,
   getContentInquirySummary,
+  getContentInquiryTopics,
   getContentUsers,
 } as const;
 

@@ -2,11 +2,11 @@ import { z } from "zod";
 
 import { phoneSchema } from "@/actions/validation.schema";
 
-export const INQUIRY_INTERESTS = [
-  "Bharatanatyam",
-  "Mohiniyattam",
-  "Bollywood/Cinematic",
-  "Semi Classical",
+/**
+ * The contact form's non-class topics. Its class topics are the website's dance styles (Studio
+ * Admin's programs shown on the website), which the form lists first.
+ */
+export const INQUIRY_TOPICS = [
   "Performance Booking",
   "Sponsorship",
   "Collaboration",
@@ -28,7 +28,8 @@ export const websiteInquirySchema = z.object({
     .regex(/^\d{1,2}$/, "Enter the age in years")
     .or(z.literal(""))
     .optional(),
-  interestedIn: z.enum(INQUIRY_INTERESTS, "Please choose what you are interested in"),
+  // A dance style or one of INQUIRY_TOPICS; the action checks it against the current list.
+  interestedIn: z.string("Please choose what you are interested in").trim().min(1, "Please choose what you are interested in").max(100),
   preferredLocation: z.enum(INQUIRY_LOCATIONS).or(z.literal("")).optional(),
   message: z.string().trim().min(1, "Please write a short message").max(4000),
   // Hidden from people; a filled value means an automated submission, which the action drops.

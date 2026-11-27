@@ -14,11 +14,15 @@ import {
   toPublicPressItem,
   toPublicProfile,
 } from "@/lib/content-mappers";
+import { builtInDanceStyles, toPublicDanceStyle } from "@/lib/dance-styles";
 import { db } from "@/lib/db";
+import { readPageContent } from "@/lib/page-content";
+import { DEFAULT_PAGE_CONTENT } from "@/lib/page-content-defaults";
 import { BUILT_IN_FESTIVALS, BUILT_IN_PROFILES, DEFAULT_SITE_SETTINGS } from "@/lib/public-site";
 import { DEFAULT_HERO_THEMES, readHeroThemes } from "@/lib/site-appearance";
 import { SITE_MEDIA_SLOTS } from "@/lib/site-media";
 import type {
+  PublicDanceStyle,
   PublicJobOpening,
   PublicPerformance,
   PublicPressItem,
@@ -26,6 +30,7 @@ import type {
   PublicSiteSettings,
   PublicSocialLink,
 } from "@/types/content";
+import type { EditablePageKey, PageContentMap } from "@/types/page-content";
 import type { HeroThemes } from "@/types/site-appearance";
 
 // What the public website reads (no session). Only published or explicitly visible records ever
@@ -147,6 +152,34 @@ export const getPublicSiteMedia = cache(() =>
   ),
 );
 
+/**
+ * The dance styles shown on the website: Studio Admin's active programs that are switched on in
+ * the portal's Dance Styles screen, in the portal's order. While none is, the site keeps its
+ * built-in styles. A program missing its text or any photo is left out rather than shown broken.
+ */
+export const getPublicDanceStyles = cache(async () => {
+  const siteMedia = await getPublicSiteMedia();
+  return fromPortal<PublicDanceStyle[]>(
+    "dance styles",
+    async () => {
+      const programs = await db.danceProgram.findMany({
+        where: { isActive: true, websiteVisible: true },
+        include: { websitePhoto: true },
+        orderBy: [{ websiteSortOrder: "asc" }, { name: "asc" }],
+      });
+      const styles = programs.flatMap((program) => {
+        const style = toPublicDanceStyle(
+          { ...program, websitePhoto: program.websitePhoto && toPublicImage(program.websitePhoto) },
+          siteMedia,
+        );
+        return style ? [style] : [];
+      });
+      return styles.length > 0 ? styles : null;
+    },
+    builtInDanceStyles(siteMedia),
+  );
+});
+
 /** The selected, curated hero style for every public inner page. */
 export const getPublicHeroThemes = cache(() =>
   fromPortal<HeroThemes>(
@@ -158,6 +191,18 @@ export const getPublicHeroThemes = cache(() =>
     DEFAULT_HERO_THEMES,
   ),
 );
+
+/** A public page's wording as edited in the portal's Page Text section, or the built-in wording. */
+export const getPublicPageContent = cache(<K extends EditablePageKey>(key: K) =>
+  fromPortal<PageContentMap[K]>(
+    "page text",
+    async () => {
+      const saved = await db.pageContent.findUnique({ where: { pageKey: key }, select: { content: true } });
+      return saved ? readPageContent(key, saved.content) : null;
+    },
+    DEFAULT_PAGE_CONTENT[key],
+  ),
+) as <K extends EditablePageKey>(key: K) => Promise<PageContentMap[K]>;
 
 /**
  * The logo uploaded in Studio Admin's Settings, used across the public site and both portals.

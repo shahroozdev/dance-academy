@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/actions/access";
+import { revalidatePublicSite } from "@/actions/content-service";
 import { programCreateSchema, programUpdateSchema } from "@/actions/programs.schema";
 import type { ProgramCreateInput, ProgramUpdateInput } from "@/actions/programs.schema";
 import { booleanSchema, idSchema, validateListQuery } from "@/actions/validation.schema";
@@ -89,12 +90,15 @@ export async function createProgram(data: ProgramCreateInput) {
   });
 }
 
+// A program's name and whether it is offered also decide what the website's dance styles show.
+const PUBLIC_STYLE_PATHS = ["/training", "/contact"];
+
 export async function updateProgram(id: string, data: ProgramUpdateInput) {
   await requireAdmin();
   id = idSchema.parse(id);
   data = programUpdateSchema.parse(data);
   if (data.name !== undefined) await assertUniqueName(data.name, id);
-  return db.danceProgram.update({
+  const program = await db.danceProgram.update({
     where: { id },
     data: {
       ...(data.name !== undefined && { name: data.name }),
@@ -102,6 +106,8 @@ export async function updateProgram(id: string, data: ProgramUpdateInput) {
       ...(data.isActive !== undefined && { isActive: data.isActive }),
     },
   });
+  if (program.websiteVisible) revalidatePublicSite(PUBLIC_STYLE_PATHS);
+  return program;
 }
 
 export async function toggleProgramActive(id: string, isActive: boolean) {
@@ -112,5 +118,7 @@ export async function toggleProgramActive(id: string, isActive: boolean) {
     const activeClasses = await db.class.count({ where: { programId: id, isActive: true } });
     if (activeClasses > 0) throw new Error("Deactivate this program's active classes first.");
   }
-  return db.danceProgram.update({ where: { id }, data: { isActive } });
+  const program = await db.danceProgram.update({ where: { id }, data: { isActive } });
+  if (program.websiteVisible) revalidatePublicSite(PUBLIC_STYLE_PATHS);
+  return program;
 }

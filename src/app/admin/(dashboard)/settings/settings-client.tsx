@@ -14,6 +14,7 @@ import { EmailTemplatesTab } from "./settings-email-templates";
 import { SmtpForm } from "./settings-integrations";
 import { NotificationSettingsForm } from "./settings-notifications";
 import { RegistrationPolicyForm } from "./settings-registration-policy";
+import { RegistrationPolicyDisplayCard } from "./settings-registration-policy-display";
 
 export function SettingsClient({
   initialSettings,
@@ -76,7 +77,8 @@ export function SettingsClient({
         <TabsContent value="emails" className="flex flex-col gap-6 pt-4">
           <EmailTemplatesTab initialTemplates={initialEmailTemplates} />
         </TabsContent>
-        <TabsContent value="registration-policy" className="pt-4">
+        <TabsContent value="registration-policy" className="flex flex-col gap-6 pt-4">
+          <RegistrationPolicyDisplayCard settings={settings} />
           <RegistrationPolicyForm settings={settings} />
         </TabsContent>
       </Tabs>

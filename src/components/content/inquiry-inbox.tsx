@@ -3,7 +3,7 @@
 import { FileUser, Inbox, type LucideIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { GENERAL_APPLICATION, INQUIRY_INTERESTS } from "@/actions/inquiries.schema";
+import { GENERAL_APPLICATION } from "@/actions/inquiries.schema";
 import { Badge } from "@/components/common/badge";
 import { Input, type InputOption } from "@/components/common/input";
 import { Modal } from "@/components/common/modal";
@@ -25,7 +25,6 @@ import { useQuery } from "@/hooks/useQuery";
 
 type ListQuery = NonNullable<QueryArgs<"getContentInquiries">[0]>;
 type StatusFilter = NonNullable<ListQuery["status"]>;
-type InterestFilter = NonNullable<ListQuery["interest"]>;
 export type InboxKind = NonNullable<ListQuery["kind"]>;
 
 const INVALIDATE_KEYS: QueryKey[] = ["getContentInquiries", "getContentInquirySummary"];
@@ -38,7 +37,6 @@ const STATUS_OPTIONS = [
   { label: "Archived", value: "ARCHIVED" },
 ];
 const ALL = "ALL";
-const TOPIC_OPTIONS = [{ label: "All topics", value: ALL }, ...INQUIRY_INTERESTS.map((value) => ({ label: value, value }))];
 
 type InboxConfig = {
   title: string;
@@ -106,6 +104,7 @@ export function InquiryInbox({ kind }: { kind: InboxKind }) {
   const [selected, setSelected] = useState<Inquiry | null>(null);
 
   const { data: openings } = useQuery("getContentJobOpenings", [], { enabled: isApplications });
+  const { data: topics } = useQuery("getContentInquiryTopics", [], { enabled: !isApplications });
   const filterOptions = useMemo<InputOption[]>(
     () =>
       isApplications
@@ -114,8 +113,8 @@ export function InquiryInbox({ kind }: { kind: InboxKind }) {
             { label: "General applications", value: GENERAL_APPLICATION },
             ...(openings ?? []).map((job) => ({ label: job.title, value: job.id })),
           ]
-        : TOPIC_OPTIONS,
-    [isApplications, openings],
+        : [{ label: "All topics", value: ALL }, ...(topics ?? []).map((topic) => ({ label: topic, value: topic }))],
+    [isApplications, openings, topics],
   );
 
   const chosen = filter === ALL ? undefined : filter;
@@ -123,7 +122,7 @@ export function InquiryInbox({ kind }: { kind: InboxKind }) {
     {
       kind,
       status,
-      interest: isApplications ? undefined : (chosen as InterestFilter | undefined),
+      interest: isApplications ? undefined : chosen,
       position: isApplications ? chosen : undefined,
       search: search || undefined,
       page,

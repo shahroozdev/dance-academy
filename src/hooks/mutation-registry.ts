@@ -10,6 +10,7 @@ import {
 import { createClassBillingPause, deleteClassBillingPause } from "@/actions/class-pauses";
 import { applyReportedClassSessions, reportMonthlyClassSessions } from "@/actions/class-sessions";
 import { createClass, updateClass, toggleClassActive } from "@/actions/classes";
+import { moveDanceStyle, updateDanceStyle } from "@/actions/content-dance-styles";
 import { createFestival, updateFestival } from "@/actions/content-festivals";
 import { deleteJobApplication, setInquiryStatus } from "@/actions/content-inquiries";
 import { createJobOpening, deleteJobOpening, updateJobOpening } from "@/actions/content-jobs";
@@ -21,6 +22,7 @@ import {
   updateContentMedia,
   uploadContentDocument,
 } from "@/actions/content-media";
+import { updatePageContent } from "@/actions/content-pages";
 import { createPerformance, updatePerformance } from "@/actions/content-performances";
 import { createPressItem, updatePressItem } from "@/actions/content-press";
 import { createProfile, moveProfile, updateProfile } from "@/actions/content-profiles";
@@ -58,7 +60,7 @@ import {
   rejectRegistrationRequest,
   sendRegistrationEnrollmentConfirmation,
 } from "@/actions/registrations";
-import { updateRegistrationPolicy, updateStudioSettings, uploadLogo } from "@/actions/settings";
+import { updateRegistrationPolicy, updateRegistrationPolicyDisplay, updateStudioSettings, uploadLogo } from "@/actions/settings";
 import {
   createStudent,
   deleteStudent,
@@ -131,6 +133,7 @@ export const mutationRegistry = {
   deleteOtherIncome,
   updateStudioSettings,
   updateRegistrationPolicy,
+  updateRegistrationPolicyDisplay,
   uploadLogo,
   updateEmailTemplate,
   markFamilyNotificationSent,
@@ -160,7 +163,10 @@ export const mutationRegistry = {
   createProfile,
   updateProfile,
   moveProfile,
+  updateDanceStyle,
+  moveDanceStyle,
   updateWebsiteSettings,
+  updatePageContent,
   createContentUser,
   updateContentUser,
   setContentUserPassword,

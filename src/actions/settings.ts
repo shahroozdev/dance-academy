@@ -2,12 +2,14 @@
 
 import { requireAdmin, requireOwner } from "@/actions/access";
 import {
+  registrationPolicyDisplaySchema,
   registrationPolicySettingsSchema,
   studioSettingsUpdateSchema,
+  type RegistrationPolicyDisplayInput,
   type RegistrationPolicySettingsInput,
   type StudioSettingsUpdateInput,
 } from "@/actions/settings.schema";
-import type { StudioSettings } from "@/generated/prisma/client";
+import type { RegistrationPolicyDisplay, StudioSettings } from "@/generated/prisma/client";
 import { CLOUDINARY_ADMIN_FOLDER, uploadNewFile } from "@/lib/cloudinary";
 import { encryptSecret } from "@/lib/crypto";
 import { db } from "@/lib/db";
@@ -33,6 +35,7 @@ export type StudioSettingsData = {
   registrationPolicyContent: string;
   registrationPolicyAgreementLabel: string;
   registrationPolicyVersion: number;
+  registrationPolicyDisplay: RegistrationPolicyDisplay;
 
   multiClassDiscountPct: number;
   siblingDiscountPct: number;
@@ -115,11 +118,11 @@ export async function getStudioSettings(): Promise<StudioSettingsData> {
 
 export type PublicRegistrationPolicy = Pick<
   StudioSettingsData,
-  | "registrationPolicyTitle"
-  | "registrationPolicyContent"
-  | "registrationPolicyAgreementLabel"
-  | "registrationPolicyVersion"
->;
+  "registrationPolicyTitle" | "registrationPolicyAgreementLabel" | "registrationPolicyVersion" | "registrationPolicyDisplay"
+> & {
+  /** Null when the owner has hidden the guide: then its text never leaves the server. */
+  registrationPolicyContent: string | null;
+};
 
 export async function getPublicRegistrationPolicy(): Promise<PublicRegistrationPolicy> {
   const settings = await db.studioSettings.findUnique({
@@ -129,14 +132,20 @@ export async function getPublicRegistrationPolicy(): Promise<PublicRegistrationP
       registrationPolicyContent: true,
       registrationPolicyAgreementLabel: true,
       registrationPolicyVersion: true,
+      registrationPolicyDisplay: true,
     },
   });
-  return settings ?? {
-    registrationPolicyTitle: DEFAULT_REGISTRATION_POLICY_TITLE,
-    registrationPolicyContent: DEFAULT_REGISTRATION_POLICY_CONTENT,
-    registrationPolicyAgreementLabel: DEFAULT_REGISTRATION_AGREEMENT_LABEL,
-    registrationPolicyVersion: 1,
-  };
+  if (!settings) {
+    return {
+      registrationPolicyTitle: DEFAULT_REGISTRATION_POLICY_TITLE,
+      registrationPolicyContent: DEFAULT_REGISTRATION_POLICY_CONTENT,
+      registrationPolicyAgreementLabel: DEFAULT_REGISTRATION_AGREEMENT_LABEL,
+      registrationPolicyVersion: 1,
+      registrationPolicyDisplay: "FULL",
+    };
+  }
+  const isHidden = settings.registrationPolicyDisplay === "HIDDEN";
+  return { ...settings, registrationPolicyContent: isHidden ? null : settings.registrationPolicyContent };
 }
 
 // ---------- Mutations ----------
@@ -165,6 +174,18 @@ export async function updateRegistrationPolicy(
     where: { id: "default" },
     create: { ...DEFAULT_SETTINGS, ...data },
     update: { ...data, registrationPolicyVersion: { increment: 1 } },
+  });
+  return toClientSettings(settings);
+}
+
+/** Changes how the registration form shows the guide. The wording, and so its version, is unchanged. */
+export async function updateRegistrationPolicyDisplay(input: RegistrationPolicyDisplayInput): Promise<StudioSettingsData> {
+  await requireOwner();
+  const data = registrationPolicyDisplaySchema.parse(input);
+  const settings = await db.studioSettings.upsert({
+    where: { id: "default" },
+    create: { ...DEFAULT_SETTINGS, ...data },
+    update: data,
   });
   return toClientSettings(settings);
 }

@@ -8,9 +8,11 @@ import {
   Image as ImageIcon,
   Inbox,
   LayoutDashboard,
+  Music,
   Newspaper,
   PartyPopper,
   Settings,
+  Type,
   UserRound,
   Users,
 } from "lucide-react";
@@ -42,6 +44,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Press & Media", href: "/content/press", icon: Newspaper },
       { label: "Job Openings", href: "/content/jobs", icon: BriefcaseBusiness },
       { label: "Public Profiles", href: "/content/profiles", icon: UserRound },
+      { label: "Dance Styles", href: "/content/dance-styles", icon: Music },
     ],
   },
   { label: "Files", items: [{ label: "Media Library", href: "/content/media", icon: ImageIcon }] },
@@ -55,6 +58,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: OWNER_GROUP_LABEL,
     items: [
+      { label: "Page Text", href: "/content/pages", icon: Type },
       { label: "Website Settings", href: "/content/settings", icon: Settings },
       { label: "Users", href: "/content/users", icon: Users },
       { label: "History", href: "/content/history", icon: History },

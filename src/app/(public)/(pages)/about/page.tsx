@@ -1,13 +1,15 @@
 import Image from "next/image";
 
-import { getPublicHeroThemes, getPublicSiteMedia } from "@/actions/public-content";
+import { getPublicHeroThemes, getPublicPageContent, getPublicSiteMedia } from "@/actions/public-content";
 import { Link } from "@/components/Link";
 import { CtaLink } from "@/components/public/cta-link";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { PageSection } from "@/components/public/page-section";
+import { Paragraphs } from "@/components/public/paragraphs";
 import { SectionHeading } from "@/components/public/section-heading";
-import { ABOUT_INTRO, ABOUT_PILLARS, ABOUT_STORY, ABOUT_VISION } from "@/lib/public-site";
+import { pageHeroProps, toHeadingParts } from "@/lib/page-content";
+import { ABOUT_PILLARS } from "@/lib/public-site";
 import { breadcrumbJsonLd, jsonLdGraph, pageMetadata } from "@/lib/seo";
 
 import type { Metadata } from "next";
@@ -22,21 +24,12 @@ export const metadata: Metadata = pageMetadata({
 const BODY_CLASS = "font-public text-base leading-relaxed text-muted-foreground lg:text-lg";
 
 export default async function AboutPage() {
-  const [{ founders }, heroThemes] = await Promise.all([getPublicSiteMedia(), getPublicHeroThemes()]);
+  const [{ founders }, heroThemes, pageContent] = await Promise.all([getPublicSiteMedia(), getPublicHeroThemes(), getPublicPageContent("about")]);
 
   return (
     <>
       <JsonLd data={jsonLdGraph(breadcrumbJsonLd([{ name: "About", path: "/about" }]))} />
-      <PageHero
-        theme={heroThemes.about}
-        eyebrow="About Malhaar Dance Company"
-        heading={[
-          { text: "A shared" },
-          { text: "Journey" },
-          { text: "in dance" },
-        ]}
-        lead={ABOUT_INTRO}
-      />
+      <PageHero theme={heroThemes.about} {...pageHeroProps(pageContent.hero)} />
 
       <PageSection>
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -51,50 +44,31 @@ export default async function AboutPage() {
             />
           </div>
           <div className="flex flex-col gap-6">
-            <SectionHeading
-              parts={[
-                { text: "Our" },
-                { text: "Story" },
-              ]}
-            />
-            {ABOUT_STORY.map((paragraph) => (
-              <p key={paragraph} className={BODY_CLASS}>
-                {paragraph}
-              </p>
-            ))}
+            <SectionHeading parts={toHeadingParts(pageContent.story.heading)} />
+            <Paragraphs text={pageContent.story.text} className={BODY_CLASS} />
           </div>
         </div>
       </PageSection>
 
       <PageSection tone="tint">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-          <SectionHeading
-            parts={[
-              { text: "Our" },
-              { text: "Vision" },
-            ]}
-          />
-          <p className={BODY_CLASS}>{ABOUT_VISION}</p>
+          <SectionHeading parts={toHeadingParts(pageContent.vision.heading)} />
+          <Paragraphs text={pageContent.vision.text} className={BODY_CLASS} />
         </div>
       </PageSection>
 
       <PageSection>
         <div className="flex flex-col items-center gap-10">
-          <SectionHeading
-            className="text-center"
-            parts={[
-              { text: "What Malhaar" },
-              { text: "brings together" },
-            ]}
-          />
+          <SectionHeading className="text-center" parts={toHeadingParts(pageContent.pillars.heading)} />
           <ul className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ABOUT_PILLARS.map((pillar) => (
-              <li key={pillar.title}>
+            {/* The tiles' titles are editable; each keeps linking to its own page. */}
+            {ABOUT_PILLARS.map((pillar, index) => (
+              <li key={pillar.href}>
                 <Link
                   href={pillar.href}
                   className="flex h-full items-center justify-center border border-primary/30 bg-card px-6 py-10 text-center font-public text-lg font-light tracking-wide text-foreground uppercase transition-colors hover:border-primary hover:text-primary"
                 >
-                  {pillar.title}
+                  {pageContent.pillars.items[index]}
                 </Link>
               </li>
             ))}

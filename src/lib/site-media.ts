@@ -69,7 +69,7 @@ export const SITE_MEDIA_SLOTS = [
   },
   ...TRAINING_PROGRAMS.map((program) => ({
     key: trainingSlotKey(program.name),
-    label: `Training: ${program.name}`,
+    label: `Training: ${program.name} (used while its Dance Style has no photo of its own)`,
     kind: "IMAGE" as const,
     fallbackSrc: program.image,
     fallbackAlt: program.imageAlt,

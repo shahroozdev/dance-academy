@@ -1,10 +1,11 @@
-import { getPublicHeroThemes, getPublicProfiles } from "@/actions/public-content";
+import { getPublicHeroThemes, getPublicPageContent, getPublicProfiles } from "@/actions/public-content";
 import { CtaLink } from "@/components/public/cta-link";
 import { InstructorCards } from "@/components/public/instructor-cards";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
 import { PageSection } from "@/components/public/page-section";
 import { SectionHeading } from "@/components/public/section-heading";
+import { pageHeroProps } from "@/lib/page-content";
 import { breadcrumbJsonLd, instructorsJsonLd, jsonLdGraph, pageMetadata } from "@/lib/seo";
 
 import type { Metadata } from "next";
@@ -17,7 +18,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function InstructorsPage() {
-  const [profiles, heroThemes] = await Promise.all([getPublicProfiles(), getPublicHeroThemes()]);
+  const [profiles, heroThemes, pageContent] = await Promise.all([getPublicProfiles(), getPublicHeroThemes(), getPublicPageContent("instructors")]);
 
   return (
     <>
@@ -27,16 +28,7 @@ export default async function InstructorsPage() {
           ...instructorsJsonLd(profiles),
         )}
       />
-      <PageHero
-        theme={heroThemes.instructors}
-        eyebrow="Instructors & Artistic Team"
-        heading={[
-          { text: "Meet the" },
-          { text: "Founders" },
-          { text: "& instructors" },
-        ]}
-        lead="Malhaar is led by two sisters whose training and performance experience spans Indian classical, contemporary, and cinematic dance."
-      />
+      <PageHero theme={heroThemes.instructors} {...pageHeroProps(pageContent.hero)} />
 
       {profiles.length > 0 && (
         <PageSection>

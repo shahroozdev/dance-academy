@@ -4,11 +4,14 @@ import { Link } from "@/components/Link";
 import { CtaLink } from "@/components/public/cta-link";
 import { PageHero } from "@/components/public/page-hero";
 import { PageSection } from "@/components/public/page-section";
+import { Paragraphs } from "@/components/public/paragraphs";
 import { PublicVideo } from "@/components/public/public-video";
 import { SectionHeading } from "@/components/public/section-heading";
-import { ANANTA_FUTURE, ANANTA_INTEREST, ANANTA_INTRO, inquiryHref } from "@/lib/public-site";
+import { toHeadingParts } from "@/lib/page-content";
+import { ANANTA_INTEREST, inquiryHref } from "@/lib/public-site";
 import { cn } from "@/lib/utils";
 import type { PublicFestival, PublicImage } from "@/types/content";
+import type { PageContentMap } from "@/types/page-content";
 import type { HeroTheme } from "@/types/site-appearance";
 
 const BODY_CLASS = "font-public text-base leading-relaxed text-muted-foreground lg:text-lg";
@@ -19,6 +22,8 @@ type FestivalViewProps = {
   years: readonly string[];
   contactEmail: string;
   heroTheme: HeroTheme;
+  /** The festival pages' wording from the portal's Page Text (Ananta Festival). */
+  text: PageContentMap["ananta"];
 };
 
 function PosterGrid({ images, aspectClass }: { images: readonly PublicImage[]; aspectClass: string }) {
@@ -53,7 +58,7 @@ function PosterGrid({ images, aspectClass }: { images: readonly PublicImage[]; a
  * The whole of one festival edition's page below the site header. Rendered by the public page
  * for published editions and by the Content Portal's preview for drafts, so both always match.
  */
-export function FestivalView({ edition, years, contactEmail, heroTheme }: FestivalViewProps) {
+export function FestivalView({ edition, years, contactEmail, heroTheme, text }: FestivalViewProps) {
   const hasHighlights = edition.posters.length + edition.gallery.length + edition.videos.length > 0;
 
   return (
@@ -69,7 +74,7 @@ export function FestivalView({ edition, years, contactEmail, heroTheme }: Festiv
           { text: "Arts Festival", breakAfter: true },
           { text: edition.year },
         ]}
-        lead={ANANTA_INTRO[0]}
+        lead={text.intro.text || undefined}
       >
         <p className="font-public text-xl font-light text-foreground">
           {edition.date} · {edition.time}
@@ -110,30 +115,15 @@ export function FestivalView({ edition, years, contactEmail, heroTheme }: Festiv
 
       <PageSection>
         <div className="mx-auto flex max-w-3xl flex-col gap-6 text-center">
-          <SectionHeading
-            parts={[
-              { text: "About the" },
-              { text: "Festival" },
-            ]}
-          />
-          {ANANTA_INTRO.slice(1).map((paragraph) => (
-            <p key={paragraph} className={BODY_CLASS}>
-              {paragraph}
-            </p>
-          ))}
+          <SectionHeading parts={toHeadingParts(text.about.heading)} />
+          <Paragraphs text={text.about.text} className={BODY_CLASS} />
         </div>
       </PageSection>
 
       {hasHighlights && (
         <PageSection tone="tint">
           <div className="mx-auto flex max-w-5xl flex-col gap-8">
-            <SectionHeading
-              className="text-center"
-              parts={[
-                { text: "Festival" },
-                { text: "Highlights" },
-              ]}
-            />
+            <SectionHeading className="text-center" parts={toHeadingParts(text.highlights.heading)} />
             {edition.posters.length > 0 && <PosterGrid images={edition.posters} aspectClass="aspect-3/4" />}
             {edition.gallery.length > 0 && <PosterGrid images={edition.gallery} aspectClass="aspect-4/3" />}
             {edition.videos.map((video) => (
@@ -145,13 +135,7 @@ export function FestivalView({ edition, years, contactEmail, heroTheme }: Festiv
 
       <PageSection tone="tint">
         <div id="artists" className="flex scroll-mt-28 flex-col items-center gap-10">
-          <SectionHeading
-            className="text-center"
-            parts={[
-              { text: "Featured" },
-              { text: "Artists" },
-            ]}
-          />
+          <SectionHeading className="text-center" parts={toHeadingParts(text.artists.heading)} />
           <ul className="grid w-full max-w-4xl gap-6 sm:grid-cols-2">
             {edition.artists.map((artist) => (
               <li key={artist.name} className="flex flex-col items-center gap-2 bg-card px-6 py-10 text-center shadow-sm">
@@ -182,7 +166,7 @@ export function FestivalView({ edition, years, contactEmail, heroTheme }: Festiv
       <PageSection>
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="flex flex-col items-start gap-4 border border-primary/30 bg-card p-8">
-            <h2 className="font-display text-2xl text-foreground italic">Sponsors & Supporters</h2>
+            <h2 className="font-display text-2xl text-foreground italic">{text.sponsors.heading}</h2>
             {edition.sponsors.length > 0 && (
               <ul className="flex flex-wrap items-center gap-4" aria-label="Festival sponsors">
                 {edition.sponsors.map((sponsor) => {
@@ -211,18 +195,14 @@ export function FestivalView({ edition, years, contactEmail, heroTheme }: Festiv
                 })}
               </ul>
             )}
-            <p className="font-public text-sm leading-relaxed text-muted-foreground">
-              Help bring distinguished artists and live music to our community by supporting the festival.
-            </p>
+            <Paragraphs text={text.sponsors.text} className="font-public text-sm leading-relaxed text-muted-foreground" />
             <CtaLink href={inquiryHref(ANANTA_INTEREST)} variant="outline" className="mt-auto">
               Become a Sponsor
             </CtaLink>
           </div>
           <div className="flex flex-col items-start gap-4 border border-primary/30 bg-card p-8">
-            <h2 className="font-display text-2xl text-foreground italic">Festival Contact</h2>
-            <p className="font-public text-sm leading-relaxed text-muted-foreground">
-              For questions about the festival, artists, or media, write to us.
-            </p>
+            <h2 className="font-display text-2xl text-foreground italic">{text.contact.heading}</h2>
+            <Paragraphs text={text.contact.text} className="font-public text-sm leading-relaxed text-muted-foreground" />
             <a href={`mailto:${contactEmail}`} className="mt-auto font-display text-lg text-primary italic hover:underline">
               {contactEmail}
             </a>
@@ -232,13 +212,8 @@ export function FestivalView({ edition, years, contactEmail, heroTheme }: Festiv
 
       <PageSection tone="tint">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-          <SectionHeading
-            parts={[
-              { text: "More than a" },
-              { text: "single event" },
-            ]}
-          />
-          <p className={BODY_CLASS}>{ANANTA_FUTURE}</p>
+          <SectionHeading parts={toHeadingParts(text.future.heading)} />
+          <Paragraphs text={text.future.text} className={BODY_CLASS} />
         </div>
       </PageSection>
     </>
