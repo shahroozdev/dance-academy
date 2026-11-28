@@ -70,7 +70,7 @@ page("students", "04 · PEOPLE", "Add and update students", "Keep each student's
 
 page("registration-form", "05 · PARENT REGISTRATION", "Share the registration form", "Parents submit a request; staff review it before enrollment.",
   cols(await shot("registration-form", "Figure 8. Public registration form.", "portrait"),
-    steps(["Share the studio website's <b>/register</b> address with the parent. Staff can also open <b>Enrollment Form</b> from Enrollments.", "Ask the parent to complete their name, email, and phone; the student's information; and the requested class.", "Complete the emergency contact information and review the studio policy and photo/video consent choices. How much of the studio policy parents see is set in " + ref("registration-policy", "Settings → Registration Policy") + ".", "Select <b>Submit Registration</b> and wait for the confirmation screen.", "Staff review the request under <b>Registration Requests</b>. Submission alone does not mean the student has been enrolled."]) +
+    steps(["Share the studio website's <b>/register</b> address with the parent. Staff can also open <b>Enrollment Form</b> from Enrollments.", "Ask the parent to complete their name, email, and phone; the student's information; and the requested class.", "Complete the emergency contact information and review the studio policy and photo/video consent choices. How much of the studio policy parents see is set in " + ref("registration-policy", "Settings → Registration Policies") + ".", "Select <b>Submit Registration</b> and wait for the confirmation screen.", "Staff review the request under <b>Registration Requests</b>. Submission alone does not mean the student has been enrolled."]) +
     note("Returning families", "Ask parents to use the same parent contact details for siblings. This helps the app identify their existing family.") +
     note("Email confirmation", "A registration acknowledgement can be emailed when email sending is configured. The on-screen submission confirmation remains the immediate result.")));
 
@@ -172,13 +172,13 @@ page("email-templates", "11 · OWNER SETTINGS", "Edit email wording", "Change th
   p("Read the saved message for tone, spelling, and clear payment instructions. These templates control email wording. Review WhatsApp messages separately in the family message preview before sending."));
 
 page("registration-policy", "11 · OWNER SETTINGS", "Edit the registration policy", "Control the class guide parents agree to, and how much of it the public form shows.",
-  h("On the Registration Form") +
+  await shot("settings-registration-policy", "Figure 22. Settings → Registration Policies, starting with the On the Registration Form choice.", "short") +
   table(["Choice", "What parents see on /register"], [["Show the full guide", "The whole guide next to the agreement (the starting setting)."], ["Show a \"Read the class guide\" button", "The guide stays on the form but is closed until a parent opens it."], ["Hide the guide (agreement only)", "Only the agreement tick boxes. The guide's text is not on the website at all, so share it with families yourself."]]) +
-  steps(["Open <b>Settings → Registration Policy</b> as the owner.", "In <b>On the Registration Form</b>, choose how parents see the class guide and select <b>Save</b>. This does not create a new policy version.", "To change the wording, edit <b>Policy Title</b>, <b>Policy Content</b>, and <b>Required Agreement Wording</b>, check the <b>Parent Preview</b>, then select <b>Save Policy</b>.", "If you hide the guide, change the agreement wording so it does not say parents have read it on the form, e.g. \"I agree to the studio's policies, which the studio has shared with me.\""]) +
-  note("Versions and past registrations", "Saving new policy wording publishes a new version for future registrations only. Each registration keeps the exact wording that parent accepted, even when the guide is hidden. The agreement tick box is always required."));
+  steps(["Open <b>Settings → Registration Policies</b> as the owner.", "In <b>On the Registration Form</b>, choose how parents see the class guide and select <b>Save</b>. This does not create a new policy version.", "To change the wording, edit <b>Policy Title</b>, <b>Policy Content</b>, and <b>Required Agreement Wording</b>, check the <b>Parent Preview</b>, then select <b>Save Policy</b>.", "If you hide the guide, change the agreement wording so it does not say parents have read it on the form, e.g. \"I agree to the studio's policies, which the studio has shared with me.\""]) +
+  note("Versions", "New wording applies to future registrations only; each registration keeps the exact wording that parent accepted, even when the guide is hidden."));
 
 page("csv", "12 · SPREADSHEETS", "Import and export spreadsheets", "Use the import template when bringing students into the app.",
-  await shot("students", "Figure 22. Students page: Import CSV and Export CSV are available above the roster.", "short") + steps(["Open <b>Students → Import CSV</b>, then <b>Download CSV Template</b>.", "Replace the example row with your students. Keep the headings unchanged and save as CSV.", "Choose the file and review the preview/errors. Correct invalid rows before importing.", "Run the import and read the created, skipped, and error results. Check the roster and then add class enrollments separately."]) +
+  await shot("students", "Figure 23. Students page: Import CSV and Export CSV are available above the roster.", "short") + steps(["Open <b>Students → Import CSV</b>, then <b>Download CSV Template</b>.", "Replace the example row with your students. Keep the headings unchanged and save as CSV.", "Choose the file and review the preview/errors. Correct invalid rows before importing.", "Run the import and read the created, skipped, and error results. Check the roster and then add class enrollments separately."]) +
   table(["Template heading", "What to enter"], [["Student Name", "Required student name."], ["Family Name; Parent/Guardian Name", "Household and parent names, especially when creating a new family."], ["Parent Email; Parent Phone", "At least one contact for matching. A new family also needs the required parent/phone details."], ["Date of Birth; Gender; Status", "Use YYYY-MM-DD for dates; readable gender values; Active or Inactive."]]) +
   note("Matching and export scope", "Import matches families using parent phone/email and skips an existing student with the same name in that family. Conflicts are reported for review. Student export downloads the roster, rather than only the current search/page. Billing export follows the selected month and visible filters. The student export headings differ from the import template; do not re-upload an export unchanged."));
 
@@ -230,9 +230,9 @@ const css = `
   p { margin:2.4mm 0; }
   figure { margin:4mm 0; border:1px solid #e8e0e5; border-radius:2mm; padding:2mm; background:#fff; }
   figure img { width:100%; height:111mm; object-fit:contain; display:block; }
-  figure.short img { height:77mm; }
+  figure.short img { height:77mm; object-fit:cover; object-position:left top; }
   figure.portrait img { height:173mm; }
-  figure.compact img { height:88mm; }
+  figure.compact img { height:88mm; object-fit:cover; object-position:left top; }
   figcaption { font-size:7.6pt; color:#766d76; padding:2mm 1mm 0; line-height:1.3; }
   .columns { display:grid; grid-template-columns:1fr 1fr; gap:6mm; align-items:start; }
   .columns figure { margin-top:0; }

@@ -5,7 +5,7 @@ WhatsApp, and marking the notice sent in the app. Keep this phase's manual focus
 on that workflow when updating the document.
 
 Give the client **Malhaar-Dance-Company-User-Manual.pdf**. It is a 33-page A4 guide
-(Edition 1.1, 28 November 2026) with 22 screenshot figures, clickable contents and alphabetical index, PDF bookmarks,
+(Edition 1.1, 28 November 2026) with 23 screenshot figures, clickable contents and alphabetical index, PDF bookmarks,
 worked billing/refund examples, troubleshooting, and three appendices.
 
 The matching HTML file is self-contained and can be viewed offline. The editable
@@ -49,3 +49,9 @@ First edition: 32 PDF page objects, 68 internal link annotations, PDF outline an
 tagged output present; no missing images, invalid anchors, or content/footer overlap.
 Seven representative print pages were visually reviewed. This is documentation
 validation, not a full app acceptance test or verification of live messaging.
+
+Figure 22 (Settings → Registration Policies) was captured on 28 November 2026 with
+`capture-registration-policy.mjs`, which opens only that tab and saves nothing. It
+signed in as a temporary owner created for the capture and deleted straight after.
+Do not re-run `capture.mjs` against the live database: its other screens show family
+and student records.

@@ -75,7 +75,7 @@ Shared source of truth for what's in progress, what's next, and what's done — 
     "Link only" was dropped: the client wants the guide out of public view, and a link would still expose it.
     Enum `RegistrationPolicyDisplay` (FULL default / COLLAPSED / HIDDEN) + `StudioSettings.registrationPolicyDisplay`,
     migration `prisma/migrations/20261127110000_add_registration_policy_display` (additive). Studio Admin →
-    Settings → Registration Policy has a new "On the Registration Form" card
+    Settings → Registration Policies has a new "On the Registration Form" card
     (`settings-registration-policy-display.tsx`, action `updateRegistrationPolicyDisplay` — owner-only, does
     **not** bump `registrationPolicyVersion`). `getPublicRegistrationPolicy()` returns
     `registrationPolicyContent: null` when HIDDEN, so the text never reaches the page; registrations still
@@ -164,6 +164,20 @@ Shared source of truth for what's in progress, what's next, and what's done — 
     page-text-and-styles): 74/75 then the festival steps 6/6 on re-run — the one failure was Prisma's 5 s
     transaction limit in `updateFestival` (8.2 s from this machine to Supabase us-east-2; code unchanged
     since 2026-10-13). 561 unit tests, lint, build pass; database checked clean of test data.
+  - **2026-11-28: Studio Admin manual screenshot added.** At the owner's request a temporary Studio Admin
+    owner (random password, never stored) was created in the live database, used once by
+    `docs/user-manual/capture-registration-policy.mjs` to capture Settings → Registration Policies (Figure
+    22; the CSV figure is now 23), and deleted — 2 admin accounts remain, 0 temporary. The supplied
+    `CONTENT_ADMIN_*` login in `.env` matches no account. All "Registration Policy" references (Page Text
+    hint, both manuals, changelog) now say "Registration Policies" to match the tab; Figure 13 re-captured.
+    Both manuals rebuild clean (33 and 27 pages).
+  - **2026-11-28: manual figures full width + test history removed.** Figures were small strips (fixed
+    62 mm height, `object-fit: contain`); the Content Portal manual now uses 86 mm (short 74 mm) with
+    `cover`, top-left aligned, and the Studio Admin manual's short/compact figures do the same; four captions
+    that named parts now trimmed off were reworded. 31 History lines left by test runs (festivals 9000–9999:
+    24 from 2026-10-13, 7 from 2026-11-27/28) were deleted; `e2e/fixtures/content-db-cli.ts` cleanup now also
+    removes a tagged festival's history by its id, since those lines name the year, not the tag. History and
+    Overview figures re-captured.
     (`capture.mjs`). The Training page's fixed search title/description still name Mohiniyattam and Semi
     Classical.
 

@@ -12,7 +12,7 @@ export const REGISTRATION_GUIDE_INTRO = {
 
 /**
  * The studio's class guide on the registration form: in full, behind a "Read the class guide"
- * button, or not at all (Studio Admin → Settings → Registration Policy). When hidden, the guide's
+ * button, or not at all (Studio Admin → Settings → Registration Policies). When hidden, the guide's
  * text is never sent to the page.
  */
 export function RegistrationGuide({ policy }: { policy: PublicRegistrationPolicy }) {

@@ -38,7 +38,7 @@ export default function PageTextListPage() {
       {!isOwner && <EditorNotice>Only a Content Owner can change the page text.</EditorNotice>}
       <p className="text-sm text-muted-foreground">
         The registration form&apos;s class guide, and whether parents see it, is changed in Studio Admin → Settings →
-        Registration Policy.
+        Registration Policies.
       </p>
       <ContentTable
         icon={Type}

@@ -79,9 +79,12 @@ async function cleanup({ tag }: RunPayload) {
   // Private resumes are files outside the database, so they are removed before their rows.
   const resumes = await db.inquiry.findMany({ where: { name: tagged, resumePublicId: { not: null } }, select: { resumePublicId: true } });
   for (const { resumePublicId } of resumes) await deletePrivateDocument(resumePublicId!).catch(() => {});
+  // A festival's history lines name its year, not the run's tag, so they are found by its id.
+  const festivalIds = (await db.festival.findMany({ where: { label: tagged }, select: { id: true } })).map((festival) => festival.id);
   // Children of a festival or performance go with it (cascade); library files are removed last
   // because content rows may still point at them.
   const deleted = {
+    festivalHistory: (await db.contentAuditLog.deleteMany({ where: { entityType: "festival", entityId: { in: festivalIds } } })).count,
     resumes: resumes.length,
     inquiries: (await db.inquiry.deleteMany({ where: { name: tagged } })).count,
     jobOpenings: (await db.jobOpening.deleteMany({ where: { title: tagged } })).count,
