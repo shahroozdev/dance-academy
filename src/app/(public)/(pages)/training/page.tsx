@@ -8,17 +8,15 @@ import { PageSection } from "@/components/public/page-section";
 import { Paragraphs } from "@/components/public/paragraphs";
 import { SectionHeading } from "@/components/public/section-heading";
 import { pageHeroProps, toHeadingParts } from "@/lib/page-content";
-import { breadcrumbJsonLd, jsonLdGraph, pageMetadata, trainingJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLdGraph, trainingJsonLd, trainingMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Bharatanatyam, Mohiniyattam & Bollywood Dance Training",
-  description:
-    "Bharatanatyam, Mohiniyattam, and Bollywood/Cinematic dance training at Malhaar Dance Company in Wood Dale and Elgin, Illinois. Contact us for current class availability, levels, and schedules.",
-  path: "/training",
-});
+// The search title and description name the dance styles currently on the website.
+export async function generateMetadata(): Promise<Metadata> {
+  return trainingMetadata(await getPublicDanceStyles());
+}
 
 const BODY_CLASS = "font-public text-base leading-relaxed text-muted-foreground lg:text-lg";
 

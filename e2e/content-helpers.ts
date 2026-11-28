@@ -41,6 +41,18 @@ export async function chooseOption(page: Page, label: string, option: string) {
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
+/**
+ * Whether a public address is "not found" for visitors and search engines. A page under a loading
+ * screen (e.g. /ananta/<year>) has already started streaming with status 200 when it finds there is
+ * nothing to show, so Next.js marks its not-found page `noindex` instead of answering 404 (Next.js
+ * docs, loading.js → "Status Codes"). Either answer keeps the address out of search results.
+ */
+export async function isNotFound(page: Page, path: string) {
+  const response = await page.request.get(path, { maxRedirects: 0 });
+  if (response.status() === 404) return true;
+  return response.status() === 200 && /<meta name="robots" content="noindex"/.test(await response.text());
+}
+
 /** The HTTP status a signed-out visitor gets for a public address. */
 export async function publicStatus(page: Page, path: string) {
   const response = await page.request.get(path, { maxRedirects: 0 });

@@ -7,6 +7,7 @@ import {
   instructorsJsonLd,
   organizationJsonLd,
   pageMetadata,
+  trainingMetadata,
   websiteJsonLd,
 } from "@/lib/seo";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
@@ -35,6 +36,14 @@ describe("page metadata", () => {
 
     expect(home.title).toEqual({ absolute: `${SITE_NAME} — Home` });
     expect(home.openGraph?.title).toBe(`${SITE_NAME} — Home`);
+  });
+
+  it("names the dance styles on the website in the Training page's title and description", () => {
+    const style = (name: string) => ({ name, summary: "", description: "", audience: null, photo: { src: "", alt: "" } });
+    expect(trainingMetadata([style("Bharatanatyam"), style("Bollywood")]).title).toBe("Bharatanatyam & Bollywood Dance Training");
+    const three = trainingMetadata([style("A"), style("B"), style("C")]);
+    expect(three.title).toBe("A, B & C Dance Training");
+    expect(three.description).toMatch(/^A, B & C dance training at /);
   });
 });
 

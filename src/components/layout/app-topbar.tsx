@@ -17,10 +17,14 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
+// A record's id (cuid or uuid) means nothing to people; the screen's own heading names the record.
+const isRecordId = (segment: string) => segment.length >= 20 && /\d/.test(segment) && /^[a-z0-9-]+$/i.test(segment);
+
 function labelForSegment(pathname: string, navItems: NavItem[]) {
   const match = navItems.find((item) => item.href === pathname);
   if (match) return match.label;
   const segment = pathname.split("/").filter(Boolean).at(-1) ?? "";
+  if (isRecordId(segment)) return "Details";
   return segment.charAt(0).toUpperCase() + segment.slice(1);
 }
 

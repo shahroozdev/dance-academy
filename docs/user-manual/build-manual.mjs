@@ -27,7 +27,7 @@ page("cover", "CLIENT USER MANUAL", "Studio management,<br>step by step.", "Malh
   <div class="cover-rule"></div>
   <p class="cover-description">A practical guide to registrations, classes, monthly billing,<br>parent communications, and studio finances.</p>
   <div class="cover-flow"><span>Welcome</span><i>→</i><span>Enroll</span><i>→</i><span>Bill</span><i>→</i><span>Collect</span></div>
-  <div class="cover-meta"><div><b>Prepared for</b><br>Studio owner &amp; authorized staff</div><div><b>Edition 1.0</b><br>08 September 2026</div></div>
+  <div class="cover-meta"><div><b>Prepared for</b><br>Studio owner &amp; authorized staff</div><div><b>Edition 1.1</b><br>28 November 2026</div></div>
   <p class="cover-small">OPERATIONS &amp; REFERENCE GUIDE · CLIENT COPY</p>`);
 
 page("contents", "START HERE", "Contents", "Find a task quickly. Section titles and page references are clickable.", "CONTENTS");
@@ -70,7 +70,7 @@ page("students", "04 · PEOPLE", "Add and update students", "Keep each student's
 
 page("registration-form", "05 · PARENT REGISTRATION", "Share the registration form", "Parents submit a request; staff review it before enrollment.",
   cols(await shot("registration-form", "Figure 8. Public registration form.", "portrait"),
-    steps(["Share the studio website's <b>/register</b> address with the parent. Staff can also open <b>Enrollment Form</b> from Enrollments.", "Ask the parent to complete their name, email, and phone; the student's information; and the requested class.", "Complete the emergency contact information and review the studio policy and photo/video consent choices.", "Select <b>Submit Registration</b> and wait for the confirmation screen.", "Staff review the request under <b>Registration Requests</b>. Submission alone does not mean the student has been enrolled."]) +
+    steps(["Share the studio website's <b>/register</b> address with the parent. Staff can also open <b>Enrollment Form</b> from Enrollments.", "Ask the parent to complete their name, email, and phone; the student's information; and the requested class.", "Complete the emergency contact information and review the studio policy and photo/video consent choices. How much of the studio policy parents see is set in " + ref("registration-policy", "Settings → Registration Policy") + ".", "Select <b>Submit Registration</b> and wait for the confirmation screen.", "Staff review the request under <b>Registration Requests</b>. Submission alone does not mean the student has been enrolled."]) +
     note("Returning families", "Ask parents to use the same parent contact details for siblings. This helps the app identify their existing family.") +
     note("Email confirmation", "A registration acknowledgement can be emailed when email sending is configured. The on-screen submission confirmation remains the immediate result.")));
 
@@ -171,6 +171,12 @@ page("email-templates", "11 · OWNER SETTINGS", "Edit email wording", "Change th
   note("What changes", "The subject and body are editable. The surrounding branded header and footer are fixed. Each template has its own supported placeholders; use the list shown for the selected message.") +
   p("Read the saved message for tone, spelling, and clear payment instructions. These templates control email wording. Review WhatsApp messages separately in the family message preview before sending."));
 
+page("registration-policy", "11 · OWNER SETTINGS", "Edit the registration policy", "Control the class guide parents agree to, and how much of it the public form shows.",
+  h("On the Registration Form") +
+  table(["Choice", "What parents see on /register"], [["Show the full guide", "The whole guide next to the agreement (the starting setting)."], ["Show a \"Read the class guide\" button", "The guide stays on the form but is closed until a parent opens it."], ["Hide the guide (agreement only)", "Only the agreement tick boxes. The guide's text is not on the website at all, so share it with families yourself."]]) +
+  steps(["Open <b>Settings → Registration Policy</b> as the owner.", "In <b>On the Registration Form</b>, choose how parents see the class guide and select <b>Save</b>. This does not create a new policy version.", "To change the wording, edit <b>Policy Title</b>, <b>Policy Content</b>, and <b>Required Agreement Wording</b>, check the <b>Parent Preview</b>, then select <b>Save Policy</b>.", "If you hide the guide, change the agreement wording so it does not say parents have read it on the form, e.g. \"I agree to the studio's policies, which the studio has shared with me.\""]) +
+  note("Versions and past registrations", "Saving new policy wording publishes a new version for future registrations only. Each registration keeps the exact wording that parent accepted, even when the guide is hidden. The agreement tick box is always required."));
+
 page("csv", "12 · SPREADSHEETS", "Import and export spreadsheets", "Use the import template when bringing students into the app.",
   await shot("students", "Figure 22. Students page: Import CSV and Export CSV are available above the roster.", "short") + steps(["Open <b>Students → Import CSV</b>, then <b>Download CSV Template</b>.", "Replace the example row with your students. Keep the headings unchanged and save as CSV.", "Choose the file and review the preview/errors. Correct invalid rows before importing.", "Run the import and read the created, skipped, and error results. Check the roster and then add class enrollments separately."]) +
   table(["Template heading", "What to enter"], [["Student Name", "Required student name."], ["Family Name; Parent/Guardian Name", "Household and parent names, especially when creating a new family."], ["Parent Email; Parent Phone", "At least one contact for matching. A new family also needs the required parent/phone details."], ["Date of Birth; Gender; Status", "Use YYYY-MM-DD for dates; readable gender values; Active or Inactive."]]) +
@@ -188,7 +194,7 @@ page("checklists", "APPENDIX A", "Printable operating checklists", "Use these du
 
 page("glossary", "APPENDIX B", "Glossary and status reference", "A shared vocabulary for studio administration.",
   table(["Term", "Meaning"], [["Family", "The household record grouping parent contacts and students for combined messages and sibling billing."], ["Student", "An individual dancer attached to one family."], ["Enrollment", "A student's participation in a class, with dates and an active/ended status."], ["Regular class", "A class charged by billable session each month."], ["Seasonal class", "A flat-fee program charged once per enrollment; excluded from both discounts."], ["Class monthly fee", "A specific class's sessions/rate/total for one billing month."], ["Override", "A saved change to a class's fee for one month."], ["Finalized", "A class fee whose session count and fee have been reviewed and confirmed for sending notices."], ["Adjustment", "A one-month addition or reduction to a student's bill; not a cash transaction."], ["Amount paid", "Payments received against a bill, reduced by recorded refunds."], ["Balance", "Final amount due minus net paid. A negative figure is a credit."], ["UNPAID", "The bill still requires payment and has no positive net payment covering it."], ["PARTIAL", "Some money has been received and a positive balance remains."], ["PAID", "The balance is zero."], ["OVERPAID", "The bill has a credit balance because net paid exceeds the amount due."], ["Pending / Processed / Rejected", "Registration review states: awaiting review, completed processing, or declined."], ["Net profit", "Collected income plus other income, minus studio expenses, for the selected period."]]) +
-  note("Edition notes", "This manual describes the app reviewed on 08 September 2026. Screenshots show the current studio demonstration records and some empty starting screens. Amounts in worked examples are illustrative. Configured email account values are concealed. Email sending should be checked at handover."));
+  note("Edition notes", "This manual describes the app reviewed on 08 September 2026, with the registration policy settings added on 28 November 2026. Screenshots show the current studio demonstration records and some empty starting screens. Amounts in worked examples are illustrative. Configured email account values are concealed. Email sending should be checked at handover."));
 
 page("index", "APPENDIX C", "Alphabetical index", "Select a topic to jump to its instructions.", "INDEX");
 
@@ -197,7 +203,7 @@ const topics = [
   ["Access & sign-in", "getting-started"], ["Adjustments", "adjustments"], ["Appearance", "appearance"], ["Automatic billing", "monthly-routine"],
   ["Balances & bill statuses", "glossary"], ["Billing examples", "billing-examples"], ["Billing month & filters", "billing"],
   ["Capacity", "classes"], ["Checklists", "checklists"], ["Class pricing", "class-form"], ["CSV import / export", "csv"],
-  ["Dashboard", "dashboard"], ["Discount settings", "billing-settings"], ["Email connection", "integrations"], ["Email templates", "email-templates"],
+  ["Dashboard", "dashboard"], ["Discount settings", "billing-settings"], ["Email connection", "integrations"], ["Email templates", "email-templates"], ["Registration policy", "registration-policy"],
   ["Ending enrollment", "enrollments"], ["Expenses", "expenses"], ["Families & siblings", "families"], ["Fee finalization", "class-fees"],
   ["Financial Report", "financial-report"], ["Handover details", "checklists"], ["Logo", "appearance"], ["Monthly routine", "monthly-routine"],
   ["Notifications & logs", "notifications"], ["Other Income", "other-income"], ["Parent registration", "registration-form"], ["Payments", "payments"],
@@ -272,7 +278,7 @@ const css = `
   #glossary td { padding:2.2mm 3mm; }
   @media screen { .page { margin:12px auto; box-shadow:0 2px 16px #0002; } }
 `;
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Malhaar Dance Company — Client User Manual</title><meta name="author" content="Malhaar Dance Company"><style>${css}</style></head><body>${pages.map((x,i)=>`<section class="page ${i===0?"cover":""}" id="${x.id}"><div class="running"><span>Malhaar Dance Company</span><span>User manual · Edition 1.0</span></div><div class="section">${x.section}</div><h1>${x.title}</h1><p class="subtitle">${x.subtitle}</p><div class="body">${x.body}</div><footer class="footer"><span>Malhaar Dance Company · Client operations guide</span><span>${String(i+1).padStart(2,"0")} / ${pages.length}</span></footer></section>`).join("")}</body></html>`;
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Malhaar Dance Company — Client User Manual</title><meta name="author" content="Malhaar Dance Company"><style>${css}</style></head><body>${pages.map((x,i)=>`<section class="page ${i===0?"cover":""}" id="${x.id}"><div class="running"><span>Malhaar Dance Company</span><span>User manual · Edition 1.1</span></div><div class="section">${x.section}</div><h1>${x.title}</h1><p class="subtitle">${x.subtitle}</p><div class="body">${x.body}</div><footer class="footer"><span>Malhaar Dance Company · Client operations guide</span><span>${String(i+1).padStart(2,"0")} / ${pages.length}</span></footer></section>`).join("")}</body></html>`;
 const htmlPath = path.join(dir,"Malhaar-Dance-Company-User-Manual.html");
 await fs.writeFile(htmlPath,html);
 const browser = await chromium.launch({ headless:true });

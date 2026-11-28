@@ -1,5 +1,12 @@
 # Updates Summary
 
+## 2026-11-28
+
+- In both the Content Portal and Studio Admin, the path at the top of a screen now says "Details" when you open an item, instead of a long code.
+- The Training page's title in search results now names the dance styles currently shown on the website.
+- The Content Portal user manual now shows real screenshots of Page Text and Dance Styles, with a new page on filling in a dance style. Every other screenshot was refreshed so the menu matches what you see.
+- The Studio Admin user manual has a new page on the registration policy: how to edit the class guide and choose whether parents see it in full, behind a "Read the class guide" button, or not at all.
+
 ## 2026-11-27
 
 - New Page Text section in the Content Portal (for Content Owners). You can now change the small label, the big heading and the introduction at the top of the About, Training, Instructors, Performances, Press & Media, Support, Careers and Contact pages. Changes appear on the website as soon as you save.

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { field } from "./content-helpers";
+import { field, isNotFound } from "./content-helpers";
 
 // The public website, as a visitor with no account sees it. Everything here only reads — no test
 // saves anything or sends an email — so it is safe to run against any environment.
@@ -131,9 +131,7 @@ test.describe("festival", () => {
   });
 
   test("a year with no festival is not found", async ({ page }) => {
-    const response = await page.goto("/ananta/1999");
-
-    expect(response?.status()).toBe(404);
+    expect(await isNotFound(page, "/ananta/1999")).toBe(true);
   });
 });
 
@@ -262,7 +260,9 @@ test.describe("search engines", () => {
     await page.goto("/");
     expect(await structuredTypes()).toEqual(expect.arrayContaining(["WebSite", "DanceGroup"]));
 
+    // /ananta redirects to the newest year from inside its streamed page, so wait for it to land.
     await page.goto("/ananta");
+    await page.waitForURL(/\/ananta\/\d{4}$/);
     expect(await structuredTypes()).toEqual(expect.arrayContaining(["BreadcrumbList", "DanceEvent"]));
   });
 

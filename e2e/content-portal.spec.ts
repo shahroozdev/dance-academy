@@ -2,7 +2,7 @@ import "dotenv/config";
 
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 
-import { field, publicStatus, runContentDbCli, signInToContent } from "./content-helpers";
+import { field, isNotFound, publicStatus, runContentDbCli, signInToContent } from "./content-helpers";
 
 // The Content Portal, driven through the browser as a Content Owner and then as a Content Editor.
 // It runs against a real server and database (there is no mock backend), so it is one serial flow.
@@ -108,7 +108,7 @@ test.describe("signed in as a Content Owner", () => {
     festivalEditUrl = page.url();
     await expect(heading()).toHaveText(`Ananta ${FESTIVAL_YEAR}`);
     await expect(status("Draft")).toBeVisible();
-    expect(await publicStatus(page, `/ananta/${FESTIVAL_YEAR}`)).toBe(404);
+    expect(await isNotFound(page, `/ananta/${FESTIVAL_YEAR}`)).toBe(true);
   });
 
   test("the form refuses a second edition for the same year", async () => {
@@ -157,7 +157,7 @@ test.describe("signed in as a Content Owner", () => {
     await page.getByRole("button", { name: "Save and return to draft" }).click();
 
     await expect(status("Draft")).toBeVisible();
-    expect(await publicStatus(page, `/ananta/${FESTIVAL_YEAR}`)).toBe(404);
+    expect(await isNotFound(page, `/ananta/${FESTIVAL_YEAR}`)).toBe(true);
     expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain(`/ananta/${FESTIVAL_YEAR}</loc>`);
   });
 
@@ -168,7 +168,7 @@ test.describe("signed in as a Content Owner", () => {
     await expect(status("Archived")).toBeVisible();
     await expect(page.getByRole("button", { name: "Restore as draft" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0);
-    expect(await publicStatus(page, `/ananta/${FESTIVAL_YEAR}`)).toBe(404);
+    expect(await isNotFound(page, `/ananta/${FESTIVAL_YEAR}`)).toBe(true);
 
     await page.goto("/content/festivals");
     await expect(page.getByRole("row", { name: new RegExp(`Ananta ${FESTIVAL_YEAR}`) })).toContainText("Archived");

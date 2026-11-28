@@ -146,6 +146,20 @@ export function instructorsJsonLd(profiles: readonly PublicProfile[]): JsonLd[] 
   }));
 }
 
+/** "A", "A & B", "A, B & C". */
+const joinNames = (names: readonly string[]) =>
+  names.length > 1 ? `${names.slice(0, -1).join(", ")} & ${names.at(-1)}` : (names[0] ?? "");
+
+/** The Training page's search title and description, naming the styles currently on the website. */
+export function trainingMetadata(styles: readonly PublicDanceStyle[]): Metadata {
+  const names = joinNames(styles.map((style) => style.name));
+  return pageMetadata({
+    title: `${names} Dance Training`,
+    description: `${names} dance training at ${SITE_NAME} in Wood Dale and Elgin, Illinois. Contact us for current class availability, levels, and schedules.`,
+    path: "/training",
+  });
+}
+
 export function trainingJsonLd(styles: readonly PublicDanceStyle[]): JsonLd {
   return {
     "@type": "ItemList",

@@ -141,7 +141,29 @@ Shared source of truth for what's in progress, what's next, and what's done — 
     page) — **pre-existing since the 2026-10-15 Ananta loading screen**, not from this work; the page still
     shows "not found" with `noindex`. Not covered: Studio Admin's display card in a browser (no Studio
     Admin login in `.env`), Content Editor rights on Dance Styles in a browser (unit-tested), a real
-    contact-form send. **Next:** deploy; signed-in portal walkthrough; manual screenshots
+    contact-form send.
+  - **2026-11-28: manuals updated (code already committed and pushed by the owner).** Content Portal manual
+    Edition 1.1 → 27 pages, 20 figures: all 21 screenshots re-captured read-only from the local app (new
+    sidebar), with real screenshots for Page Text (list + Home editor) and Dance Styles (list + Bollywood
+    editor, new page "Complete a dance style"); `capture.mjs` now also captures `pages`, `page-text-form`,
+    `dance-styles`, `dance-style-form` (opens a row; saves nothing) and waits for loading placeholders.
+    Studio Admin manual Edition 1.1 → 33 pages: new Owner Settings page "Edit the registration policy" (full /
+    button / hidden display, versions) linked from the parent-registration page and the index. No
+    screenshot for it — `.env` has no Studio Admin login (`SEED_OWNER_EMAIL`/`SEED_OWNER_PASSWORD`). Both
+    builds validate (no overflow, broken links or images). Open point: record editors' breadcrumbs show the
+    record's internal id (all portals, pre-existing). **Next:** deploy; signed-in portal walkthrough;
+    Studio Admin registration-policy screenshot once an admin login is available
+  - **2026-11-28: follow-ups.** (1) Breadcrumbs: `app-topbar.tsx` shows "Details" for a record-id segment
+    (cuid/uuid) in both portals instead of the raw id; manual Figure 16 re-captured. (2) Training page search
+    title/description now name the styles on the website (`trainingMetadata(styles)` in `seo.ts`,
+    `generateMetadata` on /training) — e.g. "Bharatanatyam & Bollywood Dance Training". (3) The /ananta
+    "200 instead of 404" is documented Next.js streaming behaviour under `loading.tsx` (bundled docs:
+    loading.js → Status Codes): the not-found page is `noindex`, a mid-stream redirect is client-side. Kept the
+    loading screen; e2e now checks "404 or 200 + noindex" via `isNotFound()` in `e2e/content-helpers.ts`,
+    and the structured-data test waits for the /ananta redirect. Full e2e (public-site, content-portal,
+    page-text-and-styles): 74/75 then the festival steps 6/6 on re-run — the one failure was Prisma's 5 s
+    transaction limit in `updateFestival` (8.2 s from this machine to Supabase us-east-2; code unchanged
+    since 2026-10-13). 561 unit tests, lint, build pass; database checked clean of test data.
     (`capture.mjs`). The Training page's fixed search title/description still name Mohiniyattam and Semi
     Classical.
 

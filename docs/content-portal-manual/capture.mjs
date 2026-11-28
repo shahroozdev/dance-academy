@@ -19,6 +19,8 @@ const screens = [
   ["performances", "/content/performances"],
   ["press", "/content/press"],
   ["profiles", "/content/profiles"],
+  ["pages", "/content/pages"],
+  ["dance-styles", "/content/dance-styles"],
   ["media", "/content/media"],
   ["inquiries", "/content/inquiries"],
   ["settings", "/content/settings"],
@@ -28,6 +30,9 @@ const screens = [
   ["performance-form", "/content/performances/new"],
   ["press-form", "/content/press/new"],
   ["profile-form", "/content/profiles/new"],
+  ["page-text-form", "/content/pages/home"],
+  // [name, list address, button to open a window, row to open] — opening only; nothing is saved.
+  ["dance-style-form", "/content/dance-styles", null, "Bollywood"],
   ["media-upload", "/content/media", "Upload File"],
   ["user-form", "/content/users", "Add User"],
 ];
@@ -46,9 +51,17 @@ try {
   await page.locator('input[name="password"]').fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(/\/content$/);
-  for (const [name, pathname, dialogButton] of requestedScreens) {
+  for (const [name, pathname, dialogButton, rowText] of requestedScreens) {
     await page.goto(`${baseUrl}${pathname}`, { waitUntil: "networkidle" });
     if (dialogButton) await page.getByRole("button", { name: dialogButton }).click();
+    if (rowText) {
+      await page.getByRole("row").filter({ hasText: rowText }).first().click();
+      await page.waitForURL((url) => url.pathname !== pathname);
+      await page.waitForLoadState("networkidle");
+    }
+    // Wait until the screen's data has replaced its loading placeholders, and hide the dev badge.
+    await page.locator('[data-slot="skeleton"]').first().waitFor({ state: "hidden", timeout: 30_000 }).catch(() => {});
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await page.screenshot({ path: path.join(dir, "screenshots", `${name}.png`) });
   }
   console.warn(`Captured ${requestedScreens.length + 1} read-only Content Portal screenshots.`);

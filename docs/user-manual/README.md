@@ -4,8 +4,8 @@ WhatsApp instructions cover only opening the wa.me link, reviewing and sending i
 WhatsApp, and marking the notice sent in the app. Keep this phase's manual focused
 on that workflow when updating the document.
 
-Give the client **Malhaar-Dance-Company-User-Manual.pdf**. It is a 32-page A4 guide
-with 22 screenshot figures, clickable contents and alphabetical index, PDF bookmarks,
+Give the client **Malhaar-Dance-Company-User-Manual.pdf**. It is a 33-page A4 guide
+(Edition 1.1, 28 November 2026) with 22 screenshot figures, clickable contents and alphabetical index, PDF bookmarks,
 worked billing/refund examples, troubleshooting, and three appendices.
 
 The matching HTML file is self-contained and can be viewed offline. The editable
